@@ -511,7 +511,15 @@ footer b{color:#7d93ab;font-weight:600}
     var lo = a[0], hi = a[0];
     for (var i = 1; i < a.length; i++){ if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
     var mn = lo, mx = hi, hasBox = !!(p && p.lo && p.hi && p.hi > p.lo);
-    if (hasBox){ mn = Math.min(mn, p.lo); mx = Math.max(mx, p.hi); }
+    if (hasBox){
+      // 박스가 60일 변동폭의 2.2배를 넘으면 최근 흐름 위주로 그리고, 박스 기준선은 가장자리에 붙인다
+      if ((p.hi - p.lo) <= (hi - lo) * 2.2 + 1){
+        mn = Math.min(lo, p.lo); mx = Math.max(hi, p.hi);
+      } else {
+        var pad = Math.max(1, (hi - lo) * 0.08);
+        mn = lo - pad; mx = hi + pad;
+      }
+    }
     if (mx <= mn) mx = mn + 1;
     var innerH = H - padY * 2 - 1;
     function X(i){ return padX + (W - padX * 2) * i / (a.length - 1); }
@@ -533,9 +541,11 @@ footer b{color:#7d93ab;font-weight:600}
          '<stop offset="0" stop-color="' + col + '" stop-opacity=".26"/>' +
          '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>';
     if (hasBox){
-      o += '<line x1="0" y1="' + Y(p.hi).toFixed(1) + '" x2="' + W + '" y2="' + Y(p.hi).toFixed(1) +
+      var yH = Math.max(0.5, Math.min(H - 0.5, Y(p.hi)));
+      var yL = Math.max(0.5, Math.min(H - 0.5, Y(p.lo)));
+      o += '<line x1="0" y1="' + yH.toFixed(1) + '" x2="' + W + '" y2="' + yH.toFixed(1) +
            '" stroke="#ff5e6e" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"/>';
-      o += '<line x1="0" y1="' + Y(p.lo).toFixed(1) + '" x2="' + W + '" y2="' + Y(p.lo).toFixed(1) +
+      o += '<line x1="0" y1="' + yL.toFixed(1) + '" x2="' + W + '" y2="' + yL.toFixed(1) +
            '" stroke="#3ddc97" stroke-opacity=".32" stroke-width="1" stroke-dasharray="3 3"/>';
     }
     o += '<path d="' + area + '" fill="url(#' + gid + ')"/>';
