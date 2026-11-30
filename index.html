@@ -123,6 +123,8 @@ main{padding-top:2px}
 .snote .ic{flex:0 0 auto;font-size:12px;line-height:1.35}
 .pmsg{font-size:11px;color:#ffcf7f;margin-top:10px}
 .sub2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--dim)}
+.sub2 a.nlink{margin-left:auto;color:var(--accent);text-decoration:none;font-weight:700;white-space:nowrap;
+  background:rgba(67,178,255,.1);border:1px solid rgba(67,178,255,.22);border-radius:8px;padding:3px 7px;font-size:10.5px}
 .price{text-align:right;margin-left:auto;white-space:nowrap}
 .price .p{font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .price .c{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -438,8 +440,6 @@ footer b{color:#7d93ab;font-weight:600}
     if (s.val_eok) facts += '<span>당일 거래대금 <b>'+eok(s.val_eok)+'</b></span>';
     html += '<div class="foot">'+
       '<div class="facts">'+(facts || '<span>거래 정보 없음</span>')+'</div>'+
-      '<a href="https://finance.naver.com/item/main.naver?code='+encodeURIComponent(s.code)+
-        '" target="_blank" rel="noopener">네이버 금융</a>'+
     '</div>';
     var p9 = s.p["9"], p12 = s.p["12"], sub = "";
     if (p9 && p9.days >= minDays(9)) sub += '<span>9개월 박스 ±'+Number(p9.box).toFixed(2)+'%</span>';
@@ -447,7 +447,9 @@ footer b{color:#7d93ab;font-weight:600}
     if (s.mcap_eok) sub += '<span>시가총액 '+eok(s.mcap_eok)+'</span>';
     if (p6 && p6.dist_low != null) sub += '<span>6개월 저가 +'+Number(p6.dist_low).toFixed(1)+'%</span>';
     if (p && p.halt >= 50) sub += '<span style="color:#ffcf7f">거래량 0인 날 '+p.halt+'%</span>';
-    if (sub) html += '<div class="sub2">'+sub+'</div>';
+    sub += '<a class="nlink" href="https://finance.naver.com/item/main.naver?code='+
+      encodeURIComponent(s.code)+'" target="_blank" rel="noopener">네이버 금융</a>';
+    html += '<div class="sub2">'+sub+'</div>';
     return html + '</article>';
   }
 
