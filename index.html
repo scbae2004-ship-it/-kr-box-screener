@@ -168,6 +168,24 @@ main{padding-top:2px}
 .lrv .high.hit{background:rgba(255,77,94,.15);border-color:rgba(255,77,94,.6)}
 .lrv .mute .v{color:var(--muted);font-weight:700}
 
+.entry{margin-top:7px;border-radius:11px;padding:7px 10px 8px;
+  border:1px solid rgba(61,220,151,.2);background:linear-gradient(180deg,rgba(61,220,151,.08),rgba(61,220,151,.03))}
+.entry.hit{border-color:rgba(61,220,151,.66);background:linear-gradient(180deg,rgba(61,220,151,.2),rgba(61,220,151,.08));
+  box-shadow:inset 0 0 0 1px rgba(61,220,151,.16)}
+.entry .er{display:flex;align-items:baseline;gap:6px;min-width:0}
+.entry .er + .er{margin-top:2px}
+.entry .k{flex:0 0 auto;font-size:9.5px;color:var(--dim);font-weight:700;letter-spacing:-.1px;white-space:nowrap}
+.entry .v{font-size:13px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry .v.zone{color:#3ddc97}
+.entry .v.tgt{color:#ff9aa4}
+.entry .badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:7px;
+  border:1px solid rgba(147,167,189,.28);background:rgba(147,167,189,.12);color:#b6c8dc;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry .badge.in{color:#06170f;background:linear-gradient(180deg,#6cf2ba,#3ddc97);border-color:#3ddc97;
+  box-shadow:0 0 12px rgba(61,220,151,.42)}
+.entry .badge.far{color:#ffd79a;background:rgba(255,181,71,.13);border-color:rgba(255,181,71,.34)}
+.entry .pct{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#8ba0b8;font-variant-numeric:tabular-nums}
+
 .spark{margin-top:9px;border-radius:9px;overflow:hidden;background:#0c1420;border:1px solid rgba(34,48,63,.7)}
 .spark svg{display:block;width:100%}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
@@ -302,6 +320,7 @@ footer b{color:#7d93ab;font-weight:600}
     <div><b>박스 폭</b> = (기간 최고가 − 최저가) ÷ (최고가 + 최저가) × 100 = 중간값 대비 ±%</div>
     <div><b>하단/상단까지</b> = (저가 − 현재가) ÷ 현재가 · (고가 − 현재가) ÷ 현재가 · <b>거래 Nx</b> = 당일 거래대금 ÷ 기간 일평균</div>
     <div><b>스파크라인</b> = 최근 60거래일 종가 · 점선 = 박스 상·하단</div>
+    <div><b>매수 진입가·목표가</b>는 선택 기간 박스 하단(0~15%)·상단(90%) 기준의 기계적 참고가이며 투자 권유가 아닙니다</div>
     <div><b>🔄 왕복 N회</b> = 기간 중 상단 25%·하단 25% 구간에 닿은 뒤 중앙선을 벗어났다 다시 들어온 횟수 (연속일은 1회로 집계)</div>
     <div><b>데이터</b> = 네이버 금융 일봉(고가·저가 기준) · 거래대금 ≈ 종가×거래량</div>
     <div id="genline"></div>
@@ -598,6 +617,43 @@ footer b{color:#7d93ab;font-weight:600}
     '</div>';
   }
 
+  // ── 매수 진입가 · 1차 목표가 ────────────────────
+  // KRX 호가 단위 반올림: ~2,000원 1원 / ~5,000원 5원 / ~20,000원 10원 / ~50,000원 50원
+  //                       ~200,000원 100원 / ~500,000원 500원 / 그 이상 1,000원
+  function roundTick(v){
+    if (v == null || isNaN(v)) return null;
+    var a = Math.abs(v);
+    var u = a < 2000 ? 1 : a < 5000 ? 5 : a < 20000 ? 10 : a < 50000 ? 50 :
+            a < 200000 ? 100 : a < 500000 ? 500 : 1000;
+    return Math.round(v / u) * u;
+  }
+  // 진입 구간 = 박스 하단 ~ 하단+15%, 1차 목표가 = 박스 상단 -10%
+  function entryOf(p){
+    if (!p || p.lo == null || p.hi == null || !(p.hi > p.lo)) return null;
+    var span = p.hi - p.lo;
+    var top = p.lo + 0.15 * span;
+    return {lo: roundTick(p.lo), hi: roundTick(top), top: top, tgt: roundTick(p.hi - 0.10 * span)};
+  }
+  function entryRow(s, p){
+    var e = entryOf(p);
+    if (!e || !s.price) return "";
+    var inZone = s.price <= e.top;
+    var d = (e.top - s.price) / s.price * 100;        // 진입 구간 상단 대비 (위에 있으면 음수)
+    var up = (e.tgt / s.price - 1) * 100;             // 1차 목표가까지 상승 여력
+    var zoneTxt = (e.hi > e.lo) ? nfmt(e.lo) + " ~ " + nfmt(e.hi) : nfmt(e.lo);
+    var badge = inZone
+      ? '<span class="badge in">🟢 진입 구간</span>'
+      : '<span class="badge far">진입가까지 -' + Math.abs(d).toFixed(1) + '%</span>';
+    return '<div class="entry' + (inZone ? ' hit' : '') + '">' +
+      '<div class="er"><span class="k">매수 진입 구간</span>' +
+        '<span class="v zone">' + zoneTxt + '<span style="font-size:10px;font-weight:700;color:#5f8f7c">원</span></span>' +
+        badge + '</div>' +
+      '<div class="er"><span class="k">1차 목표가</span>' +
+        '<span class="v tgt">' + nfmt(e.tgt) + '<span style="font-size:10px;font-weight:700;color:#8f6b70">원</span></span>' +
+        '<span class="pct">' + (up >= 0 ? '+' : '') + up.toFixed(1) + '%</span></div>' +
+    '</div>';
+  }
+
   function volBadge(s){
     var vr = vrOf(s);
     if (vr == null || !isFinite(vr)) return "";
@@ -642,7 +698,7 @@ footer b{color:#7d93ab;font-weight:600}
     } else {
       html += '<div class="pmsg">6개월 일봉이 없어 박스 통계를 계산할 수 없습니다 (신규상장·거래정지 등).</div>';
     }
-    html += distRow(s, p) + sparkline(s, p);
+    html += distRow(s, p) + entryRow(s, p) + sparkline(s, p);
     var facts = "";
     if (p6){
       facts += '<span>6개월 박스 <b>±'+Number(p6.box).toFixed(2)+'%</b></span>'+
@@ -719,6 +775,7 @@ footer b{color:#7d93ab;font-weight:600}
         '<div class="hi">최고 <b>'+nfmt(p.hi)+'</b></div>'+
       '</div>'+
       distRow(s, p) +
+      entryRow(s, p) +
       sparkline(s, p) +
       '<div class="foot">'+
         '<div class="facts">'+
