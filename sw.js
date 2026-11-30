@@ -1,5 +1,8 @@
-/* 박스권 스크리너 서비스워커 — index/manifest/아이콘은 캐시, data.json은 네트워크 우선 */
-const CACHE = "box-screener-v1";
+/* 박스권 스크리너 서비스워커
+   - index/manifest/아이콘: 캐시 우선(백그라운드 갱신)
+   - data.json: 네트워크 우선
+   버전을 올리면 설치 단계에서 CORE를 새로 받아오고, 활성화 때 옛 캐시를 삭제한다. */
+const CACHE = "box-screener-v2-20261130";
 const CORE = [
   "./",
   "./index.html",
@@ -11,7 +14,11 @@ const CORE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {
@@ -22,6 +29,10 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+self.addEventListener("message", (e) => {
+  if (e.data === "skip-waiting") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -30,13 +41,27 @@ self.addEventListener("fetch", (e) => {
   // data.json: 최신 데이터 우선, 실패하면 캐시
   if (url.pathname.endsWith("/data.json")) {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
         .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 문서(앱 진입): 네트워크 우선 → 새 배포가 바로 반영, 오프라인이면 캐시
+  if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
+    e.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./index.html", copy.clone()));
+          return res;
+        })
+        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
     );
     return;
   }

@@ -112,6 +112,17 @@ main{padding-top:2px}
 .tag.kospi{color:#7fc0ff;background:rgba(67,178,255,.12);border:1px solid rgba(67,178,255,.25)}
 .tag.kosdaq{color:#ffcf7f;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.25)}
 .tag.keep{color:#7fe3bb;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.25)}
+.tag.ok{color:#0c1a14;background:#3ddc97;border:1px solid #3ddc97;font-weight:800}
+.tag.off{color:#ffcf7f;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.32)}
+.tag.none{color:#9db0c6;background:rgba(147,167,189,.1);border:1px solid rgba(147,167,189,.24)}
+.tag.big{font-size:10.5px;padding:2px 7px;border-radius:6px}
+.snote{display:flex;gap:6px;align-items:flex-start;margin:6px 0 2px;padding:8px 10px;border-radius:11px;
+  background:rgba(67,178,255,.08);border:1px solid rgba(67,178,255,.22);color:#a8c7e3;
+  font-size:11.5px;line-height:1.45;letter-spacing:-.15px}
+.snote b{color:#dbeaf8;font-weight:700}
+.snote .ic{flex:0 0 auto;font-size:12px;line-height:1.35}
+.pmsg{font-size:11px;color:#ffcf7f;margin-top:10px}
+.sub2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--dim)}
 .price{text-align:right;margin-left:auto;white-space:nowrap}
 .price .p{font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .price .c{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -342,6 +353,118 @@ footer b{color:#7d93ab;font-weight:600}
     }
   }
 
+  // ── 검색: 박스권 조건과 무관하게 전 종목에서 ───────
+  function minDays(m){
+    var pm = (DATA.meta && DATA.meta.periods || {})[String(m)];
+    return (pm && pm.min_days) || 0;
+  }
+
+  function statusOf(s){
+    var m = state.months, p = s.p[String(m)];
+    if (!p) return {cls:"none", txt:MONTH_LABEL[m]+" 데이터 없음"};
+    if (p.days < minDays(m)) return {cls:"none", txt:MONTH_LABEL[m]+" 데이터 부족 "+nfmt(p.days)+"일"};
+    if (p.box <= state.box) return {cls:"ok", txt:MONTH_LABEL[m]+" 박스 충족 ±"+Number(p.box).toFixed(2)+"%"};
+    return {cls:"off", txt:"박스권 밖 ±"+Number(p.box).toFixed(2)+"%"};
+  }
+
+  function searchHits(){
+    var q = state.q.toLowerCase().replace(/\s+/g, "");
+    if (!q) return [];
+    var out = [];
+    for (var i = 0; i < STOCKS.length; i++){
+      var s = STOCKS[i];
+      var nm = String(s.name||"").toLowerCase().replace(/\s+/g, "");
+      var cd = String(s.code||"").toLowerCase();
+      var rank = -1;
+      if (cd === q) rank = 0;
+      else if (nm === q) rank = 1;
+      else if (nm.indexOf(q) === 0) rank = 2;
+      else if (cd.indexOf(q) === 0) rank = 3;
+      else if (nm.indexOf(q) >= 0) rank = 4;
+      else if (cd.indexOf(q) >= 0) rank = 5;
+      if (rank < 0) continue;
+      out.push({s:s, r:rank, cap:(s.mcap_eok||0)});
+    }
+    out.sort(function(a,b){ return (a.r - b.r) || (b.cap - a.cap); });
+    return out.map(function(x){ return x.s; });
+  }
+
+  function searchCard(s){
+    var p6 = s.p["6"];
+    var m = state.months, p = s.p[String(m)] || p6;
+    var st = statusOf(s);
+    var chg = s.chg || 0;
+    var pos = p ? Math.max(0, Math.min(100, p.pos)) : 0;
+    var lblPos = Math.max(8, Math.min(92, pos));
+    var keep = (s.max_months && s.max_months > m)
+      ? '<span class="tag keep">'+s.max_months+'개월 유지</span>' : '';
+    var html = '<article class="card">'+
+      '<div class="h">'+
+        '<div>'+
+          '<div class="name">'+esc(s.name)+'</div>'+
+          '<div class="meta">'+
+            '<span class="tag '+(s.market==="KOSPI"?"kospi":"kosdaq")+'">'+s.market+'</span>'+
+            '<span>'+s.code+'</span>'+keep+
+            '<span class="tag big '+st.cls+'">'+st.txt+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="price">'+
+          '<div class="p">'+(s.price ? nfmt(s.price) : "–")+'<span style="font-size:11px;color:var(--dim);font-weight:600">원</span></div>'+
+          '<div class="c '+cls(chg)+'">'+sign(chg)+pct(chg)+'</div>'+
+        '</div>'+
+      '</div>';
+    if (p){
+      html += '<div class="gauge">'+
+        '<div class="gv" style="left:'+lblPos+'%">'+Math.round(pos)+'%</div>'+
+        '<div class="track"><i></i></div>'+
+        '<div class="marker" style="left:'+pos+'%"></div>'+
+        '<div class="lo">'+MONTH_LABEL[m]+' 최저 <b>'+nfmt(p.lo)+'</b></div>'+
+        '<div class="hi">'+MONTH_LABEL[m]+' 최고 <b>'+nfmt(p.hi)+'</b></div>'+
+      '</div>';
+    } else {
+      html += '<div class="pmsg">6개월 일봉이 없어 박스 통계를 계산할 수 없습니다 (신규상장·거래정지 등).</div>';
+    }
+    var facts = "";
+    if (p6){
+      facts += '<span>6개월 박스 <b>±'+Number(p6.box).toFixed(2)+'%</b></span>'+
+               '<span>고가 <b>'+nfmt(p6.hi)+'</b></span>'+
+               '<span>저가 <b>'+nfmt(p6.lo)+'</b></span>';
+    }
+    if (s.avg_val_eok != null) facts += '<span>6개월 일평균 <b>'+eok(s.avg_val_eok)+'</b></span>';
+    if (s.val_eok != null) facts += '<span>당일 거래대금 <b>'+eok(s.val_eok)+'</b></span>';
+    html += '<div class="foot">'+
+      '<div class="facts">'+(facts || '<span>거래 정보 없음</span>')+'</div>'+
+      '<a href="https://finance.naver.com/item/main.naver?code='+encodeURIComponent(s.code)+
+        '" target="_blank" rel="noopener">네이버 금융</a>'+
+    '</div>';
+    var p9 = s.p["9"], p12 = s.p["12"], sub = "";
+    if (p9) sub += '<span>9개월 박스 ±'+Number(p9.box).toFixed(2)+'%</span>';
+    if (p12) sub += '<span>12개월 박스 ±'+Number(p12.box).toFixed(2)+'%</span>';
+    if (s.mcap_eok) sub += '<span>시가총액 '+eok(s.mcap_eok)+'</span>';
+    if (s.dist_low != null) sub += '<span>6개월 저가 +'+Number(s.dist_low).toFixed(1)+'%</span>';
+    if (sub) html += '<div class="sub2">'+sub+'</div>';
+    return html + '</article>';
+  }
+
+  function renderSearch(){
+    var hits = searchHits();
+    document.getElementById("cnt").textContent = nfmt(hits.length);
+    document.getElementById("crit").textContent = "전체 종목 검색 · 박스권 조건 무관";
+    var el = document.getElementById("list");
+    var head = '<div class="snote"><span class="ic">🔍</span><span>코스피·코스닥 <b>전체 '+nfmt(STOCKS.length)+'종목</b>에서 찾았습니다. '
+      + '박스권·거래대금·시장 필터와 상관없이 보여주며, 각 종목이 <b>박스권 조건을 충족하는지</b>와 실제 6개월 고가·저가·박스폭을 함께 표시합니다.</span></div>';
+    if (!hits.length){
+      el.innerHTML = head + '<div class="empty"><div class="big">🔎</div><div><b>'+esc(state.q)+'</b> 과(와) 일치하는 종목이 없습니다</div>'+
+        '<div style="margin-top:6px;font-size:12.5px">종목명 일부(예: 삼성)나 6자리 종목코드(예: 005930)로 다시 검색해 보세요.</div></div>';
+      return;
+    }
+    var limit = 60, html = head;
+    for (var i = 0; i < hits.length && i < limit; i++) html += searchCard(hits[i]);
+    if (hits.length > limit)
+      html += '<div class="empty" style="padding:18px 0;font-size:12px">상위 '+limit+'종목까지 표시합니다. 검색어를 더 구체적으로 입력해 좁혀 보세요.</div>';
+    el.innerHTML = html;
+  }
+
   // ── 카드 ────────────────────────────────────────────
   function card(s){
     var p = periodOf(s);
@@ -366,7 +489,7 @@ footer b{color:#7d93ab;font-weight:600}
         '</div>'+
       '</div>'+
       '<div class="gauge">'+
-        '<div class="gv" style="left:'+lblPos+'%">'+p.pos.toFixed(0)+'%</div>'+
+        '<div class="gv" style="left:'+lblPos+'%">'+Math.round(Math.max(0,Math.min(100,p.pos)))+'%</div>'+
         '<div class="track"><i></i></div>'+
         '<div class="marker" style="left:'+pos+'%"></div>'+
         '<div class="lo">최저 <b>'+nfmt(p.lo)+'</b></div>'+
@@ -408,6 +531,7 @@ footer b{color:#7d93ab;font-weight:600}
   }
 
   function render(){
+    if (state.q) return renderSearch();
     var list = STOCKS.filter(passes).sort(sortList);
     document.getElementById("cnt").textContent = nfmt(list.length);
     document.getElementById("crit").textContent =
