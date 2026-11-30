@@ -443,7 +443,10 @@ footer b{color:#7d93ab;font-weight:600}
 
   // ── 빠른 필터 칩 ────────────────────────────────
   function updateChips(){
+    var qs = state.q;
+    state.q = "";                      // 칩 숫자는 검색어와 무관한 기본 목록 기준
     var base = STOCKS.filter(passesBase);
+    state.q = qs;
     var nNear = 0, nSurge = 0;
     for (var i = 0; i < base.length; i++){
       if (nearBottom(base[i], periodOf(base[i]))) nNear++;
