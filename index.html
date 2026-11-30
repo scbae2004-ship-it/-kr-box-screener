@@ -111,6 +111,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .chip.on em{background:rgba(61,220,151,.24);color:#effff9}
 .chip.hot.on{background:rgba(255,181,71,.16);border-color:rgba(255,181,71,.55);color:#ffe9c6}
 .chip.hot.on em{background:rgba(255,181,71,.26);color:#fff7ea}
+.chip.rt.on{background:rgba(67,178,255,.16);border-color:rgba(67,178,255,.55);color:#dbeeff}
+.chip.rt.on em{background:rgba(67,178,255,.28);color:#f2f9ff}
 
 /* ── cards ────────────────────────────────── */
 main{padding-top:2px}
@@ -121,7 +123,7 @@ main{padding-top:2px}
 .card:active{background:var(--card2)}
 .card .h{display:flex;align-items:flex-start;gap:8px}
 .name{font-size:16.5px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
-.meta{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:10.5px;color:var(--dim);letter-spacing:-.1px}
+.meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;font-size:10.5px;color:var(--dim);letter-spacing:-.1px}
 .tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;letter-spacing:.1px}
 .tag.kospi{color:#7fc0ff;background:rgba(67,178,255,.12);border:1px solid rgba(67,178,255,.25)}
 .tag.kosdaq{color:#ffcf7f;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.25)}
@@ -130,6 +132,9 @@ main{padding-top:2px}
 .tag.off{color:#ffcf7f;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.32)}
 .tag.none{color:#9db0c6;background:rgba(147,167,189,.1);border:1px solid rgba(147,167,189,.24)}
 .tag.big{font-size:10.5px;padding:2px 7px;border-radius:6px}
+.tag.rt{color:#c6e0fa;background:rgba(67,178,255,.12);border:1px solid rgba(67,178,255,.3);font-weight:700;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag.rt.dim{color:#8798ab;background:rgba(147,167,189,.09);border-color:rgba(147,167,189,.22);font-weight:600}
 .snote{display:flex;gap:6px;align-items:flex-start;margin:6px 0 2px;padding:8px 10px;border-radius:11px;
   background:rgba(67,178,255,.08);border:1px solid rgba(67,178,255,.22);color:#a8c7e3;
   font-size:11.5px;line-height:1.45;letter-spacing:-.15px}
@@ -233,6 +238,7 @@ footer b{color:#7d93ab;font-weight:600}
     </div>
 
     <div class="chips" id="chips">
+      <button class="chip rt" id="chipRT" data-flag="rt" title="기간 중 상단 25%·하단 25% 구간에 각각 2회 이상 닿았다가 중앙선을 벗어나 다시 들어온 종목">🔄 상·하단 왕복 2회+ <em id="cRT">–</em></button>
       <button class="chip" id="chipNear" data-flag="near" title="박스 내 위치 25% 이하 또는 하단 대비 3% 이내">🎯 하단 근접 <em id="cNear">–</em></button>
       <button class="chip hot" id="chipSurge" data-flag="surge" title="당일 거래대금이 6개월 일평균의 1.5배 이상">🔥 거래 급증 1.5x+ <em id="cSurge">–</em></button>
     </div>
@@ -296,6 +302,7 @@ footer b{color:#7d93ab;font-weight:600}
     <div><b>박스 폭</b> = (기간 최고가 − 최저가) ÷ (최고가 + 최저가) × 100 = 중간값 대비 ±%</div>
     <div><b>하단/상단까지</b> = (저가 − 현재가) ÷ 현재가 · (고가 − 현재가) ÷ 현재가 · <b>거래 Nx</b> = 당일 거래대금 ÷ 기간 일평균</div>
     <div><b>스파크라인</b> = 최근 60거래일 종가 · 점선 = 박스 상·하단</div>
+    <div><b>🔄 왕복 N회</b> = 기간 중 상단 25%·하단 25% 구간에 닿은 뒤 중앙선을 벗어났다 다시 들어온 횟수 (연속일은 1회로 집계)</div>
     <div><b>데이터</b> = 네이버 금융 일봉(고가·저가 기준) · 거래대금 ≈ 종가×거래량</div>
     <div id="genline"></div>
     <div style="margin-top:6px">화면의 종목은 투자 추천이 아니며, 실제 매매 전 공시·재무·수급을 함께 확인하세요.</div>
@@ -308,7 +315,7 @@ footer b{color:#7d93ab;font-weight:600}
   "use strict";
 
   var MONTH_LABEL = {6:"6개월", 9:"9개월", 12:"12개월"};
-  var state = {months:6, box:10, market:"ALL", sort:"box", minval:1, q:"", near:false, surge:false};
+  var state = {months:6, box:10, market:"ALL", sort:"box", minval:1, q:"", near:false, surge:false, rt:true};
   var DATA = null, STOCKS = [];
 
   // ── 유틸 ────────────────────────────────────────────
@@ -343,6 +350,17 @@ footer b{color:#7d93ab;font-weight:600}
     var d = aboveLowPct(s.price, p.lo);
     return (p.pos <= 25) || (d != null && d <= 3);
   }
+  // 상·하단 왕복: 기간 중 상단 25% 구간 2회+ · 하단 25% 구간 2회+ (연속일 1회로 집계)
+  function roundTrip(p){
+    if (!p) return false;
+    var tt = (p.tt == null ? 0 : p.tt), bt = (p.bt == null ? 0 : p.bt);
+    return tt >= 2 && bt >= 2;
+  }
+  function rtTag(p){
+    if (!p || p.tt == null || p.bt == null) return "";
+    return '<span class="tag rt' + (roundTrip(p) ? '' : ' dim') + '">🔄 상단 ' +
+      nfmt(p.tt) + '회 · 하단 ' + nfmt(p.bt) + '회</span>';
+  }
   function vrOf(s){
     if (s.vr != null && isFinite(s.vr)) return Number(s.vr);
     if (s.avg_val_eok && s.val_eok) return s.val_eok / s.avg_val_eok;
@@ -358,7 +376,7 @@ footer b{color:#7d93ab;font-weight:600}
   function loadSettings(){
     try{
       var s = JSON.parse(localStorage.getItem("boxScreener.v1")||"{}");
-      ["months","box","market","sort","minval","near","surge"].forEach(function(k){ if (s[k]!=null) state[k]=s[k]; });
+      ["months","box","market","sort","minval","near","surge","rt"].forEach(function(k){ if (s[k]!=null) state[k]=s[k]; });
       state._saved = true;
     }catch(e){ state._saved = false; }
   }
@@ -414,6 +432,7 @@ footer b{color:#7d93ab;font-weight:600}
 
   function passes(s){
     if (!passesBase(s)) return false;
+    if (state.rt && !roundTrip(periodOf(s))) return false;
     if (state.near && !nearBottom(s, periodOf(s))) return false;
     if (state.surge){
       var v = vrOf(s);
@@ -447,18 +466,24 @@ footer b{color:#7d93ab;font-weight:600}
     state.q = "";                      // 칩 숫자는 검색어와 무관한 기본 목록 기준
     var base = STOCKS.filter(passesBase);
     state.q = qs;
-    var nNear = 0, nSurge = 0;
+    var nNear = 0, nSurge = 0, nRT = 0;
     for (var i = 0; i < base.length; i++){
-      if (nearBottom(base[i], periodOf(base[i]))) nNear++;
+      var pi = periodOf(base[i]);
+      if (nearBottom(base[i], pi)) nNear++;
+      if (roundTrip(pi)) nRT++;
       var v = vrOf(base[i]);
       if (v != null && v >= 1.5) nSurge++;
     }
-    var eN = document.getElementById("cNear"), eS = document.getElementById("cSurge");
+    var eN = document.getElementById("cNear"), eS = document.getElementById("cSurge"),
+        eR = document.getElementById("cRT");
     if (eN) eN.textContent = nfmt(nNear);
     if (eS) eS.textContent = nfmt(nSurge);
-    var cN = document.getElementById("chipNear"), cS = document.getElementById("chipSurge");
+    if (eR) eR.textContent = nfmt(nRT);
+    var cN = document.getElementById("chipNear"), cS = document.getElementById("chipSurge"),
+        cR = document.getElementById("chipRT");
     if (cN) cN.classList.toggle("on", !!state.near);
     if (cS) cS.classList.toggle("on", !!state.surge);
+    if (cR) cR.classList.toggle("on", !!state.rt);
   }
 
   // ── 검색: 박스권 조건과 무관하게 전 종목에서 ───────
@@ -596,7 +621,7 @@ footer b{color:#7d93ab;font-weight:600}
           '<div class="name">'+esc(s.name)+'</div>'+
           '<div class="meta">'+
             '<span class="tag '+(s.market==="KOSPI"?"kospi":"kosdaq")+'">'+s.market+'</span>'+
-            '<span>'+s.code+'</span>'+keep+
+            '<span>'+s.code+'</span>'+keep+rtTag(p)+
             '<span class="tag big '+st.cls+'">'+st.txt+'</span>'+
           '</div>'+
         '</div>'+
@@ -626,6 +651,7 @@ footer b{color:#7d93ab;font-weight:600}
     }
     if (s.avg_val_eok != null) facts += '<span>6개월 일평균 <b>'+eok(s.avg_val_eok)+'</b></span>';
     if (s.val_eok) facts += '<span>당일 거래대금 <b>'+eok(s.val_eok)+'</b></span>';
+    if (p && p.tt != null) facts += '<span>'+MONTH_LABEL[m]+' 왕복 상단 <b>'+nfmt(p.tt)+'</b>회 · 하단 <b>'+nfmt(p.bt)+'</b>회</span>';
     html += '<div class="foot">'+
       '<div class="facts">'+(facts || '<span>거래 정보 없음</span>')+'</div>'+
     '</div>';
@@ -676,7 +702,7 @@ footer b{color:#7d93ab;font-weight:600}
           '<div class="name">'+esc(s.name)+'</div>'+
           '<div class="meta">'+
             '<span class="tag '+(s.market==="KOSPI"?"kospi":"kosdaq")+'">'+s.market+'</span>'+
-            '<span>'+s.code+'</span>'+keep+'<span>'+label+' '+nfmt(p.days)+'일</span>'+
+            '<span>'+s.code+'</span>'+keep+rtTag(p)+'<span>'+label+' '+nfmt(p.days)+'일</span>'+
           '</div>'+
         '</div>'+
         '<div class="price">'+
@@ -714,6 +740,7 @@ footer b{color:#7d93ab;font-weight:600}
         return p && p.days >= DATA.meta.periods[String(state.months)].min_days
           && p.box <= w && (p.avg_val_eok||0) >= state.minval && p.halt <= 10
           && (state.market==="ALL" || s.market===state.market)
+          && (!state.rt || roundTrip(p))
           && (!state.near || nearBottom(s, p))
           && (!state.surge || (function(){ var v = vrOf(s); return v != null && v >= 1.5; })())
           && (!state.q || s.name.toLowerCase().indexOf(state.q.toLowerCase())>=0 || s.code.indexOf(state.q)>=0);
@@ -727,7 +754,7 @@ footer b{color:#7d93ab;font-weight:600}
     else html += '거래대금 조건을 낮추거나 시장 필터를 바꿔 보세요.';
     html += '</div>';
     if (wider) html += '<button id="widen" data-w="'+wider.w+'">±'+wider.w+'% 로 넓히기</button>';
-    if (state.near || state.surge)
+    if (state.rt || state.near || state.surge)
       html += '<button id="clrQuick" style="margin-left:6px">빠른 필터 해제</button>';
     html += '</div>';
     return html;
@@ -741,13 +768,13 @@ footer b{color:#7d93ab;font-weight:600}
     document.getElementById("cnt").textContent = nfmt(list.length);
     document.getElementById("crit").textContent =
       MONTH_LABEL[state.months] + " · ±" + state.box + "% · " + eok(state.minval) +
-      (state.near ? " · 하단 근접" : "") + (state.surge ? " · 거래 1.5x+" : "");
+      (state.rt ? " · 왕복 2회+" : "") + (state.near ? " · 하단 근접" : "") + (state.surge ? " · 거래 1.5x+" : "");
     var el = document.getElementById("list");
     if (!list.length){ el.innerHTML = emptyState();
       var b = document.getElementById("widen");
       if (b) b.onclick = function(){ state.box = parseFloat(b.dataset.w); syncControls(); saveSettings(); render(); };
       var cq = document.getElementById("clrQuick");
-      if (cq) cq.onclick = function(){ state.near = false; state.surge = false; saveSettings(); render(); };
+      if (cq) cq.onclick = function(){ state.rt = false; state.near = false; state.surge = false; saveSettings(); render(); };
       return; }
     var html = "";
     for (var i = 0; i < list.length; i++){
@@ -798,7 +825,7 @@ footer b{color:#7d93ab;font-weight:600}
       t = setTimeout(function(){ state.q = v; saveSettings(); render(); }, 120);
     });
     // 빠른 필터 칩
-    ["chipNear", "chipSurge"].forEach(function(id){
+    ["chipRT", "chipNear", "chipSurge"].forEach(function(id){
       var b = document.getElementById(id);
       if (!b) return;
       b.addEventListener("click", function(){
