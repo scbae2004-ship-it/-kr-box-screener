@@ -186,22 +186,50 @@ main{padding-top:2px}
 .entry .badge.far{color:#ffd79a;background:rgba(255,181,71,.13);border-color:rgba(255,181,71,.34)}
 .entry .pct{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;color:#8ba0b8;font-variant-numeric:tabular-nums}
 
-.spark{margin-top:9px;border-radius:9px;overflow:hidden;background:#0c1420;border:1px solid rgba(34,48,63,.7)}
-.spark svg{display:block;width:100%}
+/* ── 매수 판단 차트 ─────────────────────────── */
+.chart{margin-top:10px}
+.ch-head{display:flex;align-items:center;gap:7px;min-height:15px;margin:0 1px 6px}
+.ch-stat{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:10.5px;font-weight:700;
+  letter-spacing:-.2px;color:var(--muted);line-height:1.3;min-width:0}
+.ch-stat i{font-style:normal;color:#33445a;font-weight:400}
+.ch-stat span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ch-stat .dot{width:5px;height:5px;border-radius:50%;background:#3ddc97;box-shadow:0 0 6px rgba(61,220,151,.85)}
+.ch-stat .zg{color:#66ecb6}
+.ch-stat .warn{color:#ffc27a}
+.ch-stat .far{color:#93a7bd}
+.ch-stat .ma-u{color:#d6e4f2}
+.ch-stat .ma-d{color:#7a8da4}
+.ch-stat .up{color:#ff7180}
+.ch-stat .dn{color:#6197ff}
+.ch-stat .fl{color:#93a7bd}
+.ch-pos{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;color:#8499b0;
+  background:rgba(147,167,189,.1);border:1px solid rgba(147,167,189,.18);border-radius:6px;
+  padding:0 5px;line-height:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch-wrap{position:relative;border-radius:9px;overflow:hidden;background:#0b131e;
+  border:1px solid rgba(34,48,63,.75)}
+.ch-wrap svg{display:block;width:100%;height:88px}
+.ch-wrap text{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.ch-wrap .lbl{font-size:8px;font-weight:700}
+.ch-wrap .prc{font-size:9.5px;font-weight:800;letter-spacing:-.3px}
+.ch-wrap .tgt{fill:#e8a26f}
+.ch-wrap .zon{fill:#5fc79c}
+.ch-axis{display:flex;justify-content:space-between;margin:4px 3px 0;font-size:9px;
+  color:#5a7085;letter-spacing:-.1px;font-variant-numeric:tabular-nums}
+.xh,.xp,.xb{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s}
+.xh{top:0;bottom:0;width:1px;background:rgba(214,228,242,.32)}
+.xp{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 2px rgba(11,19,30,.95)}
+.xb{top:3px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:#e6f0fb;
+  background:#1a2839;border:1px solid #2e445d;border-radius:5px;padding:0 5px;line-height:15px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch-wrap.on .xh,.ch-wrap.on .xp,.ch-wrap.on .xb{opacity:1}
+.entry .ezone{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  font-size:9.5px;font-weight:800;color:#7bf0c0;background:rgba(61,220,151,.16);
+  border:1px solid rgba(61,220,151,.5);border-radius:7px;padding:0 6px;line-height:15px;white-space:nowrap}
+.entry .ezone .dot{width:4px;height:4px;border-radius:50%;background:#3ddc97;box-shadow:0 0 5px rgba(61,220,151,.9)}
+.entry .u{font-size:10px;font-weight:700;color:#5f8f7c}
+.entry .u.t{color:#8f6b70}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
-
-.gauge{margin:12px 0 0;position:relative;height:46px}
-.track{position:absolute;left:0;right:0;top:20px;height:8px;border-radius:5px;
-  background:linear-gradient(90deg,rgba(61,220,151,.65),rgba(67,178,255,.55) 45%,rgba(255,77,94,.6));
-  border:1px solid #2b3b4d;overflow:hidden}
-.track i{position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.18)}
-.marker{position:absolute;top:14px;transform:translateX(-50%);width:3px;height:20px;border-radius:2px;
-  background:#fff;box-shadow:0 0 0 2px rgba(10,15,24,.9),0 0 8px rgba(255,255,255,.55)}
-.gv{position:absolute;top:0;font-size:10px;font-weight:800;color:#fff;transform:translateX(-50%);
-  background:#22344a;border:1px solid #33495f;border-radius:6px;padding:0 4px;line-height:14px;font-variant-numeric:tabular-nums}
-.lo,.hi{position:absolute;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;bottom:0}
-.lo{left:0} .hi{right:0}
-.lo b,.hi b{color:#cfdcea;font-weight:700}
 
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;
   padding-top:9px;border-top:1px dashed #22303f;font-size:11px;color:var(--muted);letter-spacing:-.15px}
@@ -319,7 +347,7 @@ footer b{color:#7d93ab;font-weight:600}
     <div id="scanline"></div>
     <div><b>박스 폭</b> = (기간 최고가 − 최저가) ÷ (최고가 + 최저가) × 100 = 중간값 대비 ±%</div>
     <div><b>하단/상단까지</b> = (저가 − 현재가) ÷ 현재가 · (고가 − 현재가) ÷ 현재가 · <b>거래 Nx</b> = 당일 거래대금 ÷ 기간 일평균</div>
-    <div><b>스파크라인</b> = 최근 60거래일 종가 · 점선 = 박스 상·하단</div>
+    <div><b>차트</b> = 최근 120거래일 종가 · 초록 띠 = 매수구간(박스 하단~15%) · 주황 점선 = 1차 목표가 · 보라 점선 = 20일선 · 차트를 누르면 그날 종가가 보입니다</div>
     <div><b>매수 진입가·목표가</b>는 선택 기간 박스 하단(0~15%)·상단(90%) 기준의 기계적 참고가이며 투자 권유가 아닙니다</div>
     <div><b>🔄 왕복 N회</b> = 기간 중 상단 25%·하단 25% 구간에 닿은 뒤 중앙선을 벗어났다 다시 들어온 횟수 (연속일은 1회로 집계)</div>
     <div><b>데이터</b> = 네이버 금융 일봉(고가·저가 기준) · 거래대금 ≈ 종가×거래량</div>
@@ -541,64 +569,211 @@ footer b{color:#7d93ab;font-weight:600}
     return out.map(function(x){ return x.s; });
   }
 
-  // ── 스파크라인 · 하단/상단 거리 ──────────────
-  var SPARK_W = 320, sparkSeq = 0;
-  function sparkW(){
+  // ── 매수 판단 차트: 최근 120거래일 종가 + 20일선 + 매수구간 + 1차 목표가 ──
+  var CH = 88, C_PADL = 3, C_PADT = 10;
+  var chartSeq = 0, codeMap = null;
+
+  function chartW(){
     var vw = window.innerWidth || 390;
-    return Math.max(170, Math.round(Math.min(vw, 620) - 58));   // wrap 패딩 + 카드 패딩/테두리
+    return Math.max(210, Math.round(Math.min(vw, 620) - 58));   // wrap 패딩 + 카드 패딩/테두리
+  }
+  // 오른쪽 가격 눈금 폭을 잡기 위한 글자 폭 어림값 (한글 1em, 숫자 0.58em)
+  function txtW(t, size){
+    var w = 0;
+    for (var i = 0; i < t.length; i++){
+      var c = t.charCodeAt(i);
+      w += (c >= 48 && c <= 57) ? size * 0.58 : (c === 44 || c === 46) ? size * 0.3 : size;
+    }
+    return w;
+  }
+  function maLine(a, n){
+    var out = [], sum = 0;
+    for (var i = 0; i < a.length; i++){
+      sum += a[i];
+      if (i >= n) sum -= a[i - n];
+      out.push(i >= n - 1 ? sum / n : null);
+    }
+    return out;
+  }
+  function changePct(a, k){
+    if (a.length <= k) return null;
+    return (a[a.length - 1] / a[a.length - 1 - k] - 1) * 100;
+  }
+  function chartAxis(n){
+    if (n >= 110) return "6개월 전";
+    if (n >= 55) return "3개월 전";
+    return n + "거래일 전";
   }
 
-  function sparkline(s, p){
+  function priceChart(s, p){
     var a = s.spark;
-    if (!a || a.length < 10) return "";
-    var W = SPARK_W, H = 42, padY = 5, padX = 2;
-    var lo = a[0], hi = a[0];
-    for (var i = 1; i < a.length; i++){ if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
-    var mn = lo, mx = hi, hasBox = !!(p && p.lo && p.hi && p.hi > p.lo);
+    if (!a || a.length < 12) return "";
+    var W = chartW(), H = CH, n = a.length, i;
+    var mn = a[0], mx = a[0];
+    for (i = 1; i < n; i++){ if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+
+    var e = entryOf(p);
+    var hasBox = !!(e && p && p.hi > p.lo);
+    var price = s.price || a[n - 1];
+
+    // 세로 눈금: 박스(저가~고가)와 최근 흐름을 모두 담고 위아래 여백을 둔다
+    var d0 = Math.min(mn, price), d1 = Math.max(mx, price);
+    if (hasBox){ d0 = Math.min(d0, p.lo); d1 = Math.max(d1, p.hi); }
+    if (d1 <= d0) d1 = d0 + 1;
+    var span = d1 - d0, y0 = d0 - span * 0.06, y1 = d1 + span * 0.09;
+    var innerH = H - C_PADT - 4;
+
+    // 오른쪽 가격 눈금 자리 (목표·매수구간 가격 글자 폭에 맞춘다)
+    var tgtS = hasBox ? nfmt(e.tgt) : "", zonS = hasBox ? nfmt(e.hi) : "";
+    var padR = 8;
+    if (hasBox) padR = Math.ceil(Math.max(txtW(tgtS, 9.5), txtW(zonS, 9.5), txtW("매수구간", 8))) + 11;
+    var plotR = W - padR;
+
+    function X(k){ return C_PADL + (plotR - C_PADL) * k / (n - 1); }
+    function Y(v){ return Math.max(1, Math.min(H - 1, C_PADT + innerH * (1 - (v - y0) / (y1 - y0)))); }
+
+    var col = a[n - 1] >= a[0] ? "#ff5e6e" : "#4d8dff";    // 국내 관례: 상승 홍색, 하락 청색
+    var gid = "cg" + (++chartSeq), zid = "cz" + chartSeq;
+
+    // ── 한 줄 상태 요약 + 박스 내 위치 ──
+    var parts = [];
     if (hasBox){
-      // 박스가 60일 변동폭의 2.2배를 넘으면 최근 흐름 위주로 그리고, 박스 기준선은 가장자리에 붙인다
-      if ((p.hi - p.lo) <= (hi - lo) * 2.2 + 1){
-        mn = Math.min(lo, p.lo); mx = Math.max(hi, p.hi);
-      } else {
-        var pad = Math.max(1, (hi - lo) * 0.08);
-        mn = lo - pad; mx = hi + pad;
+      if (price <= e.top) parts.push('<span class="zg"><b class="dot"></b>매수구간</span>');
+      else {
+        var dz = (price - e.top) / price * 100;
+        parts.push('<span class="' + (dz <= 3 ? "warn" : "far") + '">매수구간까지 -' +
+                   dz.toFixed(1) + '%</span>');
       }
     }
-    if (mx <= mn) mx = mn + 1;
-    var innerH = H - padY * 2 - 1;
-    function X(i){ return padX + (W - padX * 2) * i / (a.length - 1); }
-    function Y(v){ return padY + innerH * (1 - (v - mn) / (mx - mn)); }
-    var pts = [], d = "";
-    for (var j = 0; j < a.length; j++){
-      var px = X(j).toFixed(1), py = Y(a[j]).toFixed(1);
-      pts.push(px + "," + py);
-      d += (j ? "L" : "M") + px + " " + py;
-    }
-    var base = (H - 0.5).toFixed(1);
-    var area = d + "L" + X(a.length - 1).toFixed(1) + " " + base + "L" + X(0).toFixed(1) + " " + base + "Z";
-    var up = a[a.length - 1] >= a[0];
-    var col = up ? "#ff5e6e" : "#4d8dff";           // 국내 관례: 상승 홍색, 하락 청색
-    var gid = "sg" + (++sparkSeq);
-    var o = '<div class="spark"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
-            '" preserveAspectRatio="none" aria-hidden="true">';
-    o += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-         '<stop offset="0" stop-color="' + col + '" stop-opacity=".26"/>' +
-         '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>';
+    var a20 = maLine(a, 20)[n - 1];
+    if (a20 != null)
+      parts.push('<span class="' + (price >= a20 ? "ma-u" : "ma-d") + '">20일선 ' +
+                 (price >= a20 ? "위" : "아래") + '</span>');
+    var ch5 = changePct(a, 5);
+    if (ch5 != null)
+      parts.push(ch5 >= 1.2 ? '<span class="up">↑ 반등 +' + ch5.toFixed(1) + '%</span>'
+               : ch5 <= -1.2 ? '<span class="dn">↓ 하락 ' + ch5.toFixed(1) + '%</span>'
+               : '<span class="fl">→ 횡보</span>');
+    var posTxt = "";
     if (hasBox){
-      var yH = Math.max(0.5, Math.min(H - 0.5, Y(p.hi)));
-      var yL = Math.max(0.5, Math.min(H - 0.5, Y(p.lo)));
-      o += '<line x1="0" y1="' + yH.toFixed(1) + '" x2="' + W + '" y2="' + yH.toFixed(1) +
-           '" stroke="#ff5e6e" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"/>';
-      o += '<line x1="0" y1="' + yL.toFixed(1) + '" x2="' + W + '" y2="' + yL.toFixed(1) +
-           '" stroke="#3ddc97" stroke-opacity=".32" stroke-width="1" stroke-dasharray="3 3"/>';
+      var pos = Math.round(Math.max(0, Math.min(100, (price - p.lo) / (p.hi - p.lo) * 100)));
+      posTxt = '<div class="ch-pos">박스 ' + pos + '%</div>';
     }
-    o += '<path d="' + area + '" fill="url(#' + gid + ')"/>';
+
+    var o = '<div class="chart">' +
+      '<div class="ch-head"><div class="ch-stat">' + parts.join('<i>·</i>') + '</div>' + posTxt + '</div>' +
+      '<div class="ch-wrap" data-code="' + esc(s.code) + '" data-w="' + W + '" data-pr="' + padR +
+      '" data-y0="' + y0.toFixed(2) + '" data-y1="' + y1.toFixed(2) + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+    o += '<defs>' +
+      '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + col + '" stop-opacity=".20"/>' +
+        '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + zid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#3ddc97" stop-opacity=".24"/>' +
+        '<stop offset="1" stop-color="#3ddc97" stop-opacity=".08"/></linearGradient>' +
+    '</defs>';
+
+    // 종가 아래 영역
+    var pts = [], d = "";
+    for (i = 0; i < n; i++){
+      var px = X(i).toFixed(1), py = Y(a[i]).toFixed(1);
+      pts.push(px + "," + py);
+      d += (i ? "L" : "M") + px + " " + py;
+    }
+    o += '<path d="' + d + 'L' + plotR.toFixed(1) + ' ' + H + 'L' + C_PADL + ' ' + H +
+         'Z" fill="url(#' + gid + ')"/>';
+
+    // 매수구간 띠(박스 하단~하단+15%)와 1차 목표가 선(상단 90%)
+    var yz = H, yt = 0;
+    if (hasBox){
+      yz = Y(e.top); yt = Y(e.tgt);
+      o += '<rect x="0" y="' + yz.toFixed(1) + '" width="' + plotR.toFixed(1) + '" height="' +
+           (H - yz).toFixed(1) + '" fill="url(#' + zid + ')"/>';
+      o += '<line x1="0" y1="' + yz.toFixed(1) + '" x2="' + plotR.toFixed(1) + '" y2="' + yz.toFixed(1) +
+           '" stroke="#3ddc97" stroke-opacity=".5" stroke-width="1"/>';
+      o += '<line x1="0" y1="' + yt.toFixed(1) + '" x2="' + plotR.toFixed(1) + '" y2="' + yt.toFixed(1) +
+           '" stroke="#ff9d5c" stroke-opacity=".78" stroke-width="1" stroke-dasharray="4 3"/>';
+    }
+
+    // 20일 이동평균선
+    var ma = maLine(a, 20), md = "", started = false;
+    for (i = 0; i < n; i++){
+      if (ma[i] == null) continue;
+      md += (started ? "L" : "M") + X(i).toFixed(1) + " " + Y(ma[i]).toFixed(1);
+      started = true;
+    }
+    if (md)
+      o += '<path d="' + md + '" fill="none" stroke="#a18bff" stroke-opacity=".6" stroke-width="1"' +
+           ' stroke-dasharray="2.5 2.5" stroke-linecap="round"/>';
+
+    // 종가선
     o += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col +
-         '" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>';
-    o += '<circle cx="' + X(a.length - 1).toFixed(1) + '" cy="' + Y(a[a.length - 1]).toFixed(1) +
-         '" r="2.6" fill="' + col + '" stroke="#0c1420" stroke-width="1"/>';
-    o += '</svg></div>';
+         '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+
+    // 현재가 강조 마커
+    var cxp = X(n - 1).toFixed(1), cyp = Y(a[n - 1]).toFixed(1);
+    o += '<circle cx="' + cxp + '" cy="' + cyp + '" r="5.5" fill="' + col + '" fill-opacity=".2"/>';
+    o += '<circle cx="' + cxp + '" cy="' + cyp + '" r="2.9" fill="' + col +
+         '" stroke="#0b131e" stroke-width="1.4"/>';
+
+    // 오른쪽 눈금: 목표(주황) · 매수구간 위 끝단 가격(초록)
+    if (hasBox){
+      var lyT = yt, lyZ = yz;
+      if (lyZ - lyT < 26){ var sh = Math.min(8, (26 - (lyZ - lyT)) / 2); lyT -= sh; lyZ += sh; }
+      lyT = Math.max(12, lyT);
+      lyZ = Math.min(H - 12, Math.max(lyT + 24, lyZ));
+      o += '<text class="lbl tgt" x="' + (W - 5) + '" y="' + (lyT - 5).toFixed(1) +
+           '" text-anchor="end">목표</text>';
+      o += '<text class="prc" fill="#ffc99b" x="' + (W - 5) + '" y="' + (lyT + 9).toFixed(1) +
+           '" text-anchor="end">' + tgtS + '</text>';
+      o += '<text class="lbl zon" x="' + (W - 5) + '" y="' + (lyZ - 5).toFixed(1) +
+           '" text-anchor="end">매수구간</text>';
+      o += '<text class="prc" fill="#8bf3c9" x="' + (W - 5) + '" y="' + (lyZ + 9).toFixed(1) +
+           '" text-anchor="end">' + zonS + '</text>';
+    }
+
+    o += '</svg><div class="xh"></div><div class="xp"></div><div class="xb"></div></div>' +
+      '<div class="ch-axis"><span>' + chartAxis(n) + '</span><span>오늘</span></div></div>';
     return o;
+  }
+
+  // 차트를 누르거나 마우스를 올리면 그 시점 종가를 보여준다
+  var _hideT = null;
+  function stockByCode(c){
+    if (!codeMap){
+      codeMap = {};
+      for (var i = 0; i < STOCKS.length; i++) codeMap[STOCKS[i].code] = STOCKS[i];
+    }
+    return codeMap[c] || null;
+  }
+  function chartPoint(wrap, clientX){
+    var s = stockByCode(wrap.dataset.code);
+    if (!s || !s.spark || s.spark.length < 2) return;
+    var a = s.spark, n = a.length, W = Number(wrap.dataset.w), padR = Number(wrap.dataset.pr);
+    var y0 = Number(wrap.dataset.y0), y1 = Number(wrap.dataset.y1);
+    if (!W || !(y1 > y0)) return;
+    var plotR = W - padR;
+    var r = wrap.getBoundingClientRect();
+    var x = Math.max(C_PADL, Math.min(plotR, clientX - r.left));
+    var k = Math.round((x - C_PADL) / Math.max(1, plotR - C_PADL) * (n - 1));
+    var yp = C_PADT + (CH - C_PADT - 4) * (1 - (a[k] - y0) / (y1 - y0));
+    var left = (C_PADL + (plotR - C_PADL) * k / (n - 1)) / W * 100;
+    var xh = wrap.querySelector(".xh"), xp = wrap.querySelector(".xp"), xb = wrap.querySelector(".xb");
+    if (!xh || !xp || !xb) return;
+    xh.style.left = left.toFixed(2) + "%";
+    xp.style.left = left.toFixed(2) + "%";
+    xp.style.top = Math.max(0, Math.min(CH, yp)).toFixed(1) + "px";
+    xb.textContent = nfmt(a[k]) + "원 · " + (k === n - 1 ? "오늘" : (n - 1 - k) + "거래일 전");
+    xb.style.left = Math.max(15, Math.min(85, left)).toFixed(1) + "%";
+    wrap.classList.add("on");
+  }
+  function chartHideSoon(){
+    if (_hideT) clearTimeout(_hideT);
+    _hideT = setTimeout(function(){
+      var w = document.querySelector(".ch-wrap.on");
+      if (w) w.classList.remove("on");
+    }, 1600);
   }
 
   function distRow(s, p){
@@ -638,18 +813,14 @@ footer b{color:#7d93ab;font-weight:600}
     var e = entryOf(p);
     if (!e || !s.price) return "";
     var inZone = s.price <= e.top;
-    var d = (e.top - s.price) / s.price * 100;        // 진입 구간 상단 대비 (위에 있으면 음수)
     var up = (e.tgt / s.price - 1) * 100;             // 1차 목표가까지 상승 여력
     var zoneTxt = (e.hi > e.lo) ? nfmt(e.lo) + " ~ " + nfmt(e.hi) : nfmt(e.lo);
-    var badge = inZone
-      ? '<span class="badge in">🟢 진입 구간</span>'
-      : '<span class="badge far">진입가까지 -' + Math.abs(d).toFixed(1) + '%</span>';
+    var tag = inZone ? '<span class="ezone"><b class="dot"></b>지금 구간 안</span>' : '';
     return '<div class="entry' + (inZone ? ' hit' : '') + '">' +
       '<div class="er"><span class="k">매수 진입 구간</span>' +
-        '<span class="v zone">' + zoneTxt + '<span style="font-size:10px;font-weight:700;color:#5f8f7c">원</span></span>' +
-        badge + '</div>' +
+        '<span class="v zone">' + zoneTxt + '<span class="u">원</span></span>' + tag + '</div>' +
       '<div class="er"><span class="k">1차 목표가</span>' +
-        '<span class="v tgt">' + nfmt(e.tgt) + '<span style="font-size:10px;font-weight:700;color:#8f6b70">원</span></span>' +
+        '<span class="v tgt">' + nfmt(e.tgt) + '<span class="u t">원</span></span>' +
         '<span class="pct">' + (up >= 0 ? '+' : '') + up.toFixed(1) + '%</span></div>' +
     '</div>';
   }
@@ -667,8 +838,6 @@ footer b{color:#7d93ab;font-weight:600}
     var m = state.months, p = s.p[String(m)] || p6;
     var st = statusOf(s);
     var chg = s.chg || 0;
-    var pos = p ? Math.max(0, Math.min(100, p.pos)) : 0;
-    var lblPos = Math.max(8, Math.min(92, pos));
     var keep = (s.max_months && s.max_months > m)
       ? '<span class="tag keep">'+s.max_months+'개월 유지</span>' : '';
     var html = '<article class="card">'+
@@ -687,23 +856,14 @@ footer b{color:#7d93ab;font-weight:600}
           volBadge(s)+
         '</div>'+
       '</div>';
-    if (p){
-      html += '<div class="gauge">'+
-        '<div class="gv" style="left:'+lblPos+'%">'+Math.round(pos)+'%</div>'+
-        '<div class="track"><i></i></div>'+
-        '<div class="marker" style="left:'+pos+'%"></div>'+
-        '<div class="lo">'+MONTH_LABEL[m]+' 최저 <b>'+nfmt(p.lo)+'</b></div>'+
-        '<div class="hi">'+MONTH_LABEL[m]+' 최고 <b>'+nfmt(p.hi)+'</b></div>'+
-      '</div>';
-    } else {
-      html += '<div class="pmsg">6개월 일봉이 없어 박스 통계를 계산할 수 없습니다 (신규상장·거래정지 등).</div>';
+    if (!p){
+      html += '<div class="pmsg">'+MONTH_LABEL[m]+' 일봉이 없어 박스 통계를 계산할 수 없습니다 (신규상장·거래정지 등).</div>';
     }
-    html += distRow(s, p) + entryRow(s, p) + sparkline(s, p);
+    html += priceChart(s, p) + distRow(s, p) + entryRow(s, p);
     var facts = "";
     if (p6){
       facts += '<span>6개월 박스 <b>±'+Number(p6.box).toFixed(2)+'%</b></span>'+
-               '<span>고가 <b>'+nfmt(p6.hi)+'</b></span>'+
-               '<span>저가 <b>'+nfmt(p6.lo)+'</b></span>';
+               '<span>최저 <b>'+nfmt(p6.lo)+'</b> · 최고 <b>'+nfmt(p6.hi)+'</b></span>';
     }
     if (s.avg_val_eok != null) facts += '<span>6개월 일평균 <b>'+eok(s.avg_val_eok)+'</b></span>';
     if (s.val_eok) facts += '<span>당일 거래대금 <b>'+eok(s.val_eok)+'</b></span>';
@@ -723,7 +883,6 @@ footer b{color:#7d93ab;font-weight:600}
   }
 
   function renderSearch(){
-    SPARK_W = sparkW();
     updateChips();
     var hits = searchHits();
     document.getElementById("cnt").textContent = nfmt(hits.length);
@@ -746,12 +905,10 @@ footer b{color:#7d93ab;font-weight:600}
   // ── 카드 ────────────────────────────────────────────
   function card(s){
     var p = periodOf(s);
-    var pos = Math.max(0, Math.min(100, p.pos));
     var chg = s.chg || 0;
     var keep = (s.max_months > state.months)
       ? '<span class="tag keep">'+s.max_months+'개월 유지</span>' : '';
     var label = MONTH_LABEL[state.months];
-    var lblPos = Math.max(8, Math.min(92, pos));
     return '<article class="card">'+
       '<div class="h">'+
         '<div>'+
@@ -767,16 +924,9 @@ footer b{color:#7d93ab;font-weight:600}
           volBadge(s)+
         '</div>'+
       '</div>'+
-      '<div class="gauge">'+
-        '<div class="gv" style="left:'+lblPos+'%">'+Math.round(Math.max(0,Math.min(100,p.pos)))+'%</div>'+
-        '<div class="track"><i></i></div>'+
-        '<div class="marker" style="left:'+pos+'%"></div>'+
-        '<div class="lo">최저 <b>'+nfmt(p.lo)+'</b></div>'+
-        '<div class="hi">최고 <b>'+nfmt(p.hi)+'</b></div>'+
-      '</div>'+
+      priceChart(s, p) +
       distRow(s, p) +
       entryRow(s, p) +
-      sparkline(s, p) +
       '<div class="foot">'+
         '<div class="facts">'+
           '<span>박스 <b>'+pct(p.box)+'</b></span>'+
@@ -818,7 +968,6 @@ footer b{color:#7d93ab;font-weight:600}
   }
 
   function render(){
-    SPARK_W = sparkW();
     if (state.q) return renderSearch();
     updateChips();
     var list = STOCKS.filter(passes).sort(sortList);
@@ -890,7 +1039,36 @@ footer b{color:#7d93ab;font-weight:600}
         state[f] = !state[f]; saveSettings(); render();
       });
     });
-    // 화면 폭이 바뀌면 스파크라인 폭도 다시 계산
+    // 차트 터치/호버: 그 시점 종가 보기
+    var listEl = document.getElementById("list"), activeChart = null;
+    function showChart(w, x){
+      if (_hideT){ clearTimeout(_hideT); _hideT = null; }
+      chartPoint(w, x);
+    }
+    function hideChartNow(){
+      activeChart = null; chartHideSoon();
+    }
+    if (listEl){
+      listEl.addEventListener("pointerdown", function(e){
+        var t = e.target;
+        var w = (t && t.closest) ? t.closest(".ch-wrap") : null;
+        if (!w) return;
+        activeChart = w; showChart(w, e.clientX);
+      });
+      listEl.addEventListener("pointermove", function(e){
+        var t = e.target;
+        if (e.pointerType === "mouse"){
+          var w = (t && t.closest) ? t.closest(".ch-wrap") : null;
+          if (w) showChart(w, e.clientX); else if (!activeChart) chartHideSoon();
+          return;
+        }
+        if (activeChart) showChart(activeChart, e.clientX);
+      });
+      listEl.addEventListener("pointerup", hideChartNow);
+      listEl.addEventListener("pointercancel", hideChartNow);
+      listEl.addEventListener("pointerleave", function(){ if (activeChart) hideChartNow(); });
+    }
+    // 화면 폭이 바뀌면 차트 폭도 다시 계산
     var rt = null;
     window.addEventListener("resize", function(){
       clearTimeout(rt); rt = setTimeout(function(){ if (DATA) render(); }, 250);
