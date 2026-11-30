@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16263c"/>
+      <stop offset="1" stop-color="#0a121e"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/>
+      <stop offset="0.55" stop-color="#43b2ff"/>
+      <stop offset="1" stop-color="#ff5b6e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="72" y="128" width="368" height="256" rx="44" fill="none" stroke="#2f4b6b" stroke-width="10"/>
+  <rect x="72" y="128" width="368" height="256" rx="44" fill="url(#box)" opacity="0.14"/>
+  <path d="M72 256h368" stroke="#3ddc97" stroke-width="6" stroke-dasharray="16 14" opacity="0.75"/>
+  <rect x="112" y="210" width="288" height="92" rx="20" fill="none" stroke="url(#box)" stroke-width="12" opacity="0.9"/>
+  <circle cx="332" cy="256" r="26" fill="#ffffff"/>
+  <circle cx="332" cy="256" r="42" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.28"/>
+</svg>

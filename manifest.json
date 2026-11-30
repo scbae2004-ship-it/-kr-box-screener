@@ -1,0 +1,20 @@
+{
+  "name": "박스권 스크리너 · 국내주식",
+  "short_name": "박스권",
+  "description": "코스피·코스닥에서 6개월 이상 ±10% 박스권에 머문 종목을 찾아주는 스크리너",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f18",
+  "theme_color": "#0a0f18",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
