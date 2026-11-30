@@ -2,7 +2,7 @@
    - index/manifest/아이콘: 캐시 우선(백그라운드 갱신)
    - data.json: 네트워크 우선
    버전을 올리면 설치 단계에서 CORE를 새로 받아오고, 활성화 때 옛 캐시를 삭제한다. */
-const CACHE = "box-screener-v2-20261130";
+const CACHE = "box-screener-v3-20261201";
 const CORE = [
   "./",
   "./index.html",

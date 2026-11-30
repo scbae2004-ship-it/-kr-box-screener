@@ -98,6 +98,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .resultbar .n b{color:#fff;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .resultbar .crit{font-size:10.5px;color:var(--dim);letter-spacing:-.1px}
 
+/* ── 빠른 필터 칩 ─────────────────────────── */
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;appearance:none;cursor:pointer;
+  background:#0d1521;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:12px;
+  font-weight:700;letter-spacing:-.2px;padding:7px 11px;border-radius:999px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s}
+.chip em{font-style:normal;font-size:10.5px;font-weight:800;padding:0 5px;border-radius:6px;line-height:15px;
+  background:rgba(139,160,184,.14);color:#8ba0b8;font-variant-numeric:tabular-nums}
+.chip.on{background:rgba(61,220,151,.14);border-color:rgba(61,220,151,.5);color:#d9fff1}
+.chip.on em{background:rgba(61,220,151,.24);color:#effff9}
+.chip.hot.on{background:rgba(255,181,71,.16);border-color:rgba(255,181,71,.55);color:#ffe9c6}
+.chip.hot.on em{background:rgba(255,181,71,.26);color:#fff7ea}
+
 /* ── cards ────────────────────────────────── */
 main{padding-top:2px}
 .card{
@@ -128,6 +142,29 @@ main{padding-top:2px}
 .price{text-align:right;margin-left:auto;white-space:nowrap}
 .price .p{font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .price .c{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.price .vb{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:0;line-height:15px;
+  padding:0 6px;border-radius:6px;color:#9db0c6;background:rgba(147,167,189,.12);
+  border:1px solid rgba(147,167,189,.22);font-variant-numeric:tabular-nums;white-space:nowrap}
+.price .vb.hot{color:#241604;background:linear-gradient(180deg,#ffcd78,#ffa638);border-color:#ffc266;
+  box-shadow:0 0 12px rgba(255,181,71,.35)}
+
+.lrv{display:flex;gap:7px;margin-top:10px}
+.lrv>div{flex:1;min-width:0;border-radius:10px;padding:5px 9px 6px;border:1px solid var(--line);
+  background:#0f1826;display:flex;flex-direction:column;gap:1px}
+.lrv .k{font-size:9.5px;color:var(--dim);font-weight:600;letter-spacing:-.1px;white-space:nowrap}
+.lrv .v{font-size:14.5px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.lrv .low{border-color:rgba(61,220,151,.26);background:rgba(61,220,151,.06)}
+.lrv .low .v{color:#3ddc97}
+.lrv .high{border-color:rgba(255,77,94,.24);background:rgba(255,77,94,.05)}
+.lrv .high .v{color:#ff6b78}
+.lrv .low.hit{background:rgba(61,220,151,.17);border-color:rgba(61,220,151,.62);
+  box-shadow:inset 0 0 0 1px rgba(61,220,151,.22)}
+.lrv .low.hit .k{color:#a9f2d3}
+.lrv .high.hit{background:rgba(255,77,94,.15);border-color:rgba(255,77,94,.6)}
+.lrv .mute .v{color:var(--muted);font-weight:700}
+
+.spark{margin-top:9px;border-radius:9px;overflow:hidden;background:#0c1420;border:1px solid rgba(34,48,63,.7)}
+.spark svg{display:block;width:100%}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
 
 .gauge{margin:12px 0 0;position:relative;height:46px}
@@ -195,6 +232,11 @@ footer b{color:#7d93ab;font-weight:600}
       <button data-months="12">12개월</button>
     </div>
 
+    <div class="chips" id="chips">
+      <button class="chip" id="chipNear" data-flag="near" title="박스 내 위치 25% 이하 또는 하단 대비 3% 이내">🎯 하단 근접 <em id="cNear">–</em></button>
+      <button class="chip hot" id="chipSurge" data-flag="surge" title="당일 거래대금이 6개월 일평균의 1.5배 이상">🔥 거래 급증 1.5x+ <em id="cSurge">–</em></button>
+    </div>
+
     <div class="row">
       <div class="field search">
         <span class="lbl">검색</span>
@@ -221,9 +263,10 @@ footer b{color:#7d93ab;font-weight:600}
         <span class="lbl">정렬</span>
         <select id="sort">
           <option value="box">박스폭 좁은 순</option>
+          <option value="bottom">하단 가까운 순</option>
+          <option value="vr">거래대금 배수 순</option>
           <option value="value">거래대금 순</option>
-          <option value="bottom">박스 하단 근접 순</option>
-          <option value="pos">박스 상단 근접 순</option>
+          <option value="pos">상단 가까운 순</option>
         </select>
       </div>
       <div class="field">
@@ -251,6 +294,8 @@ footer b{color:#7d93ab;font-weight:600}
   <footer>
     <div id="scanline"></div>
     <div><b>박스 폭</b> = (기간 최고가 − 최저가) ÷ (최고가 + 최저가) × 100 = 중간값 대비 ±%</div>
+    <div><b>하단/상단까지</b> = (저가 − 현재가) ÷ 현재가 · (고가 − 현재가) ÷ 현재가 · <b>거래 Nx</b> = 당일 거래대금 ÷ 기간 일평균</div>
+    <div><b>스파크라인</b> = 최근 60거래일 종가 · 점선 = 박스 상·하단</div>
     <div><b>데이터</b> = 네이버 금융 일봉(고가·저가 기준) · 거래대금 ≈ 종가×거래량</div>
     <div id="genline"></div>
     <div style="margin-top:6px">화면의 종목은 투자 추천이 아니며, 실제 매매 전 공시·재무·수급을 함께 확인하세요.</div>
@@ -263,7 +308,7 @@ footer b{color:#7d93ab;font-weight:600}
   "use strict";
 
   var MONTH_LABEL = {6:"6개월", 9:"9개월", 12:"12개월"};
-  var state = {months:6, box:10, market:"ALL", sort:"box", minval:1, q:""};
+  var state = {months:6, box:10, market:"ALL", sort:"box", minval:1, q:"", near:false, surge:false};
   var DATA = null, STOCKS = [];
 
   // ── 유틸 ────────────────────────────────────────────
@@ -287,11 +332,33 @@ footer b{color:#7d93ab;font-weight:600}
   function cls(v){ return v>0 ? "up" : (v<0 ? "down" : "flat"); }
   function sign(v){ return v>0 ? "+" : ""; }
 
+  // ── 거리·거래대금 배수 ──────────────────────────────
+  // 하단까지 = (저가 - 현재가) / 현재가 * 100  → 하단 위에 있으면 음수
+  // 상단까지 = (고가 - 현재가) / 현재가 * 100  → 상단 아래에 있으면 양수
+  function dLow(price, lo){ return (price && lo) ? (lo - price) / price * 100 : null; }
+  function dHigh(price, hi){ return (price && hi) ? (hi - price) / price * 100 : null; }
+  function aboveLowPct(price, lo){ return (price && lo) ? (price / lo - 1) * 100 : null; }
+  function nearBottom(s, p){
+    if (!p || !s.price) return false;
+    var d = aboveLowPct(s.price, p.lo);
+    return (p.pos <= 25) || (d != null && d <= 3);
+  }
+  function vrOf(s){
+    if (s.vr != null && isFinite(s.vr)) return Number(s.vr);
+    if (s.avg_val_eok && s.val_eok) return s.val_eok / s.avg_val_eok;
+    return null;
+  }
+  function dist(v){   // 부호 있는 % 표기
+    if (v == null || isNaN(v)) return "–";
+    var a = Math.abs(v);
+    return (v < 0 ? "-" : "+") + a.toFixed(a < 1 ? 2 : 1) + "%";
+  }
+
   // ── 저장된 설정 ─────────────────────────────────────
   function loadSettings(){
     try{
       var s = JSON.parse(localStorage.getItem("boxScreener.v1")||"{}");
-      ["months","box","market","sort","minval"].forEach(function(k){ if (s[k]!=null) state[k]=s[k]; });
+      ["months","box","market","sort","minval","near","surge"].forEach(function(k){ if (s[k]!=null) state[k]=s[k]; });
       state._saved = true;
     }catch(e){ state._saved = false; }
   }
@@ -330,7 +397,7 @@ footer b{color:#7d93ab;font-weight:600}
   // ── 필터/정렬 ───────────────────────────────────────
   function periodOf(s){ return s.p[String(state.months)]; }
 
-  function passes(s){
+  function passesBase(s){
     var p = periodOf(s);
     if (!p) return false;
     if (p.days < (DATA.meta.periods[String(state.months)].min_days||0)) return false;
@@ -345,6 +412,16 @@ footer b{color:#7d93ab;font-weight:600}
     return true;
   }
 
+  function passes(s){
+    if (!passesBase(s)) return false;
+    if (state.near && !nearBottom(s, periodOf(s))) return false;
+    if (state.surge){
+      var v = vrOf(s);
+      if (v == null || v < 1.5) return false;
+    }
+    return true;
+  }
+
   function sortList(a, b){
     var pa = periodOf(a), pb = periodOf(b);
     switch(state.sort){
@@ -354,9 +431,31 @@ footer b{color:#7d93ab;font-weight:600}
         return (pa.pos - pb.pos) || (pa.box - pb.box);
       case "pos":    // 박스 상단(100%)에 가까운 순
         return (pb.pos - pa.pos) || (pa.box - pb.box);
+      case "vr": {   // 오늘 거래대금 배수 큰 순
+        var va = vrOf(a), vb = vrOf(b);
+        va = (va == null) ? -1 : va; vb = (vb == null) ? -1 : vb;
+        return (vb - va) || (pa.box - pb.box);
+      }
       default:       // 박스폭 좁은 순
         return (pa.box - pb.box) || (pb.avg_val_eok - pa.avg_val_eok);
     }
+  }
+
+  // ── 빠른 필터 칩 ────────────────────────────────
+  function updateChips(){
+    var base = STOCKS.filter(passesBase);
+    var nNear = 0, nSurge = 0;
+    for (var i = 0; i < base.length; i++){
+      if (nearBottom(base[i], periodOf(base[i]))) nNear++;
+      var v = vrOf(base[i]);
+      if (v != null && v >= 1.5) nSurge++;
+    }
+    var eN = document.getElementById("cNear"), eS = document.getElementById("cSurge");
+    if (eN) eN.textContent = nfmt(nNear);
+    if (eS) eS.textContent = nfmt(nSurge);
+    var cN = document.getElementById("chipNear"), cS = document.getElementById("chipSurge");
+    if (cN) cN.classList.toggle("on", !!state.near);
+    if (cS) cS.classList.toggle("on", !!state.surge);
   }
 
   // ── 검색: 박스권 조건과 무관하게 전 종목에서 ───────
@@ -395,6 +494,80 @@ footer b{color:#7d93ab;font-weight:600}
     return out.map(function(x){ return x.s; });
   }
 
+  // ── 스파크라인 · 하단/상단 거리 ──────────────
+  var SPARK_W = 320, sparkSeq = 0;
+  function sparkW(){
+    var vw = window.innerWidth || 390;
+    return Math.max(170, Math.round(Math.min(vw, 620) - 58));   // wrap 패딩 + 카드 패딩/테두리
+  }
+
+  function sparkline(s, p){
+    var a = s.spark;
+    if (!a || a.length < 10) return "";
+    var W = SPARK_W, H = 42, padY = 5, padX = 2;
+    var lo = a[0], hi = a[0];
+    for (var i = 1; i < a.length; i++){ if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
+    var mn = lo, mx = hi, hasBox = !!(p && p.lo && p.hi && p.hi > p.lo);
+    if (hasBox){ mn = Math.min(mn, p.lo); mx = Math.max(mx, p.hi); }
+    if (mx <= mn) mx = mn + 1;
+    var innerH = H - padY * 2 - 1;
+    function X(i){ return padX + (W - padX * 2) * i / (a.length - 1); }
+    function Y(v){ return padY + innerH * (1 - (v - mn) / (mx - mn)); }
+    var pts = [], d = "";
+    for (var j = 0; j < a.length; j++){
+      var px = X(j).toFixed(1), py = Y(a[j]).toFixed(1);
+      pts.push(px + "," + py);
+      d += (j ? "L" : "M") + px + " " + py;
+    }
+    var base = (H - 0.5).toFixed(1);
+    var area = d + "L" + X(a.length - 1).toFixed(1) + " " + base + "L" + X(0).toFixed(1) + " " + base + "Z";
+    var up = a[a.length - 1] >= a[0];
+    var col = up ? "#ff5e6e" : "#4d8dff";           // 국내 관례: 상승 홍색, 하락 청색
+    var gid = "sg" + (++sparkSeq);
+    var o = '<div class="spark"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+            '" preserveAspectRatio="none" aria-hidden="true">';
+    o += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+         '<stop offset="0" stop-color="' + col + '" stop-opacity=".26"/>' +
+         '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>';
+    if (hasBox){
+      o += '<line x1="0" y1="' + Y(p.hi).toFixed(1) + '" x2="' + W + '" y2="' + Y(p.hi).toFixed(1) +
+           '" stroke="#ff5e6e" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"/>';
+      o += '<line x1="0" y1="' + Y(p.lo).toFixed(1) + '" x2="' + W + '" y2="' + Y(p.lo).toFixed(1) +
+           '" stroke="#3ddc97" stroke-opacity=".32" stroke-width="1" stroke-dasharray="3 3"/>';
+    }
+    o += '<path d="' + area + '" fill="url(#' + gid + ')"/>';
+    o += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col +
+         '" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>';
+    o += '<circle cx="' + X(a.length - 1).toFixed(1) + '" cy="' + Y(a[a.length - 1]).toFixed(1) +
+         '" r="2.6" fill="' + col + '" stroke="#0c1420" stroke-width="1"/>';
+    o += '</svg></div>';
+    return o;
+  }
+
+  function distRow(s, p){
+    if (!p) return "";
+    var dl = dLow(s.price, p.lo), dh = dHigh(s.price, p.hi);
+    var near = nearBottom(s, p);
+    var lowHit = (dl != null && dl <= 0 && dl >= -3);
+    var hiHit = (dh != null && dh >= 0 && dh <= 3);
+    var lowK = (dl != null && dl > 0.05) ? "하단 이탈" : "하단까지";
+    var hiK = (dh != null && dh < -0.05) ? "상단 돌파" : "상단까지";
+    return '<div class="lrv">' +
+      '<div class="low' + ((near && lowHit) ? ' hit' : (dl == null ? ' mute' : '')) + '">' +
+        '<span class="k">' + lowK + '</span><span class="v">' + dist(dl) + '</span></div>' +
+      '<div class="high' + (hiHit ? ' hit' : '') + (dh == null ? ' mute' : '') + '">' +
+        '<span class="k">' + hiK + '</span><span class="v">' + dist(dh) + '</span></div>' +
+    '</div>';
+  }
+
+  function volBadge(s){
+    var vr = vrOf(s);
+    if (vr == null || !isFinite(vr)) return "";
+    var hot = vr >= 1.5;
+    return '<div class="vb' + (hot ? ' hot' : '') + '">거래 ' +
+      (vr >= 10 ? Math.round(vr) : vr.toFixed(1)) + 'x' + (hot ? ' 🔥' : '') + '</div>';
+  }
+
   function searchCard(s){
     var p6 = s.p["6"];
     var m = state.months, p = s.p[String(m)] || p6;
@@ -417,6 +590,7 @@ footer b{color:#7d93ab;font-weight:600}
         '<div class="price">'+
           '<div class="p">'+(s.price ? nfmt(s.price) : "–")+'<span style="font-size:11px;color:var(--dim);font-weight:600">원</span></div>'+
           '<div class="c '+cls(chg)+'">'+sign(chg)+pct(chg)+'</div>'+
+          volBadge(s)+
         '</div>'+
       '</div>';
     if (p){
@@ -430,6 +604,7 @@ footer b{color:#7d93ab;font-weight:600}
     } else {
       html += '<div class="pmsg">6개월 일봉이 없어 박스 통계를 계산할 수 없습니다 (신규상장·거래정지 등).</div>';
     }
+    html += distRow(s, p) + sparkline(s, p);
     var facts = "";
     if (p6){
       facts += '<span>6개월 박스 <b>±'+Number(p6.box).toFixed(2)+'%</b></span>'+
@@ -445,7 +620,6 @@ footer b{color:#7d93ab;font-weight:600}
     if (p9 && p9.days >= minDays(9)) sub += '<span>9개월 박스 ±'+Number(p9.box).toFixed(2)+'%</span>';
     if (p12 && p12.days >= minDays(12)) sub += '<span>12개월 박스 ±'+Number(p12.box).toFixed(2)+'%</span>';
     if (s.mcap_eok) sub += '<span>시가총액 '+eok(s.mcap_eok)+'</span>';
-    if (p6 && p6.dist_low != null) sub += '<span>6개월 저가 +'+Number(p6.dist_low).toFixed(1)+'%</span>';
     if (p && p.halt >= 50) sub += '<span style="color:#ffcf7f">거래량 0인 날 '+p.halt+'%</span>';
     sub += '<a class="nlink" href="https://finance.naver.com/item/main.naver?code='+
       encodeURIComponent(s.code)+'" target="_blank" rel="noopener">네이버 금융</a>';
@@ -454,6 +628,8 @@ footer b{color:#7d93ab;font-weight:600}
   }
 
   function renderSearch(){
+    SPARK_W = sparkW();
+    updateChips();
     var hits = searchHits();
     document.getElementById("cnt").textContent = nfmt(hits.length);
     document.getElementById("crit").textContent = "전체 종목 검색 · 박스권 조건 무관";
@@ -493,6 +669,7 @@ footer b{color:#7d93ab;font-weight:600}
         '<div class="price">'+
           '<div class="p">'+nfmt(s.price)+'<span style="font-size:11px;color:var(--dim);font-weight:600">원</span></div>'+
           '<div class="c '+cls(chg)+'">'+sign(chg)+pct(chg)+'</div>'+
+          volBadge(s)+
         '</div>'+
       '</div>'+
       '<div class="gauge">'+
@@ -502,11 +679,13 @@ footer b{color:#7d93ab;font-weight:600}
         '<div class="lo">최저 <b>'+nfmt(p.lo)+'</b></div>'+
         '<div class="hi">최고 <b>'+nfmt(p.hi)+'</b></div>'+
       '</div>'+
+      distRow(s, p) +
+      sparkline(s, p) +
       '<div class="foot">'+
         '<div class="facts">'+
           '<span>박스 <b>'+pct(p.box)+'</b></span>'+
           '<span>일평균 <b>'+eok(p.avg_val_eok)+'</b></span>'+
-          '<span>하단 <b class="'+(p.dist_low<=5?"lo-hint":"")+'">+'+p.dist_low.toFixed(1)+'%</b></span>'+
+          '<span>당일 <b>'+eok(s.val_eok)+'</b></span>'+
         '</div>'+
         '<a href="https://finance.naver.com/item/main.naver?code='+encodeURIComponent(s.code)+
           '" target="_blank" rel="noopener">네이버 금융</a>'+
@@ -522,6 +701,8 @@ footer b{color:#7d93ab;font-weight:600}
         return p && p.days >= DATA.meta.periods[String(state.months)].min_days
           && p.box <= w && (p.avg_val_eok||0) >= state.minval && p.halt <= 10
           && (state.market==="ALL" || s.market===state.market)
+          && (!state.near || nearBottom(s, p))
+          && (!state.surge || (function(){ var v = vrOf(s); return v != null && v >= 1.5; })())
           && (!state.q || s.name.toLowerCase().indexOf(state.q.toLowerCase())>=0 || s.code.indexOf(state.q)>=0);
       }).length;
       if (n > 0){ wider = {w:w, n:n}; break; }
@@ -533,20 +714,27 @@ footer b{color:#7d93ab;font-weight:600}
     else html += '거래대금 조건을 낮추거나 시장 필터를 바꿔 보세요.';
     html += '</div>';
     if (wider) html += '<button id="widen" data-w="'+wider.w+'">±'+wider.w+'% 로 넓히기</button>';
+    if (state.near || state.surge)
+      html += '<button id="clrQuick" style="margin-left:6px">빠른 필터 해제</button>';
     html += '</div>';
     return html;
   }
 
   function render(){
+    SPARK_W = sparkW();
     if (state.q) return renderSearch();
+    updateChips();
     var list = STOCKS.filter(passes).sort(sortList);
     document.getElementById("cnt").textContent = nfmt(list.length);
     document.getElementById("crit").textContent =
-      MONTH_LABEL[state.months] + " · ±" + state.box + "% · " + eok(state.minval);
+      MONTH_LABEL[state.months] + " · ±" + state.box + "% · " + eok(state.minval) +
+      (state.near ? " · 하단 근접" : "") + (state.surge ? " · 거래 1.5x+" : "");
     var el = document.getElementById("list");
     if (!list.length){ el.innerHTML = emptyState();
       var b = document.getElementById("widen");
       if (b) b.onclick = function(){ state.box = parseFloat(b.dataset.w); syncControls(); saveSettings(); render(); };
+      var cq = document.getElementById("clrQuick");
+      if (cq) cq.onclick = function(){ state.near = false; state.surge = false; saveSettings(); render(); };
       return; }
     var html = "";
     for (var i = 0; i < list.length; i++){
@@ -595,6 +783,20 @@ footer b{color:#7d93ab;font-weight:600}
     q.addEventListener("input", function(e){
       clearTimeout(t); var v = e.target.value.trim();
       t = setTimeout(function(){ state.q = v; saveSettings(); render(); }, 120);
+    });
+    // 빠른 필터 칩
+    ["chipNear", "chipSurge"].forEach(function(id){
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.addEventListener("click", function(){
+        var f = b.dataset.flag;
+        state[f] = !state[f]; saveSettings(); render();
+      });
+    });
+    // 화면 폭이 바뀌면 스파크라인 폭도 다시 계산
+    var rt = null;
+    window.addEventListener("resize", function(){
+      clearTimeout(rt); rt = setTimeout(function(){ if (DATA) render(); }, 250);
     });
     // iOS: 검색창 포커스 시 확대/스크롤 튐 완화
     q.addEventListener("focus", function(){ document.body.style.overflowX = "hidden"; });
