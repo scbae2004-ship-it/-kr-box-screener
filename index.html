@@ -191,7 +191,7 @@ main{padding-top:2px}
 .ch-head{display:flex;align-items:center;gap:7px;min-height:15px;margin:0 1px 6px}
 .ch-stat{display:flex;align-items:center;flex-wrap:wrap;gap:1px 5px;font-size:10.5px;font-weight:700;
   letter-spacing:-.2px;color:var(--muted);line-height:1.3;min-width:0}
-.ch-stat i{font-style:normal;color:#33445a;font-weight:400}
+.ch-stat i{font-style:normal;color:#3d5168;font-weight:400}
 .ch-stat span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .ch-stat .dot{width:5px;height:5px;border-radius:50%;background:#3ddc97;box-shadow:0 0 6px rgba(61,220,151,.85)}
 .ch-stat .zg{color:#66ecb6}
@@ -626,7 +626,7 @@ footer b{color:#7d93ab;font-weight:600}
     // 오른쪽 가격 눈금 자리 (목표·매수구간 가격 글자 폭에 맞춘다)
     var tgtS = hasBox ? nfmt(e.tgt) : "", zonS = hasBox ? nfmt(e.hi) : "";
     var padR = 8;
-    if (hasBox) padR = Math.ceil(Math.max(txtW(tgtS, 9.5), txtW(zonS, 9.5), txtW("매수구간", 8))) + 11;
+    if (hasBox) padR = Math.ceil(Math.max(txtW(tgtS, 9.5), txtW(zonS, 9.5), txtW("매수구간", 8))) + 14;
     var plotR = W - padR;
 
     function X(k){ return C_PADL + (plotR - C_PADL) * k / (n - 1); }
@@ -755,8 +755,9 @@ footer b{color:#7d93ab;font-weight:600}
     if (!W || !(y1 > y0)) return;
     var plotR = W - padR;
     var r = wrap.getBoundingClientRect();
-    var x = Math.max(C_PADL, Math.min(plotR, clientX - r.left));
+    var x = (clientX - r.left) * (W / (r.width || W));
     var k = Math.round((x - C_PADL) / Math.max(1, plotR - C_PADL) * (n - 1));
+    k = Math.max(0, Math.min(n - 1, k));
     var yp = C_PADT + (CH - C_PADT - 4) * (1 - (a[k] - y0) / (y1 - y0));
     var left = (C_PADL + (plotR - C_PADL) * k / (n - 1)) / W * 100;
     var xh = wrap.querySelector(".xh"), xp = wrap.querySelector(".xp"), xb = wrap.querySelector(".xb");
