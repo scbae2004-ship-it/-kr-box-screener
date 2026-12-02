@@ -114,6 +114,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .chip.rt.on{background:rgba(67,178,255,.16);border-color:rgba(67,178,255,.55);color:#dbeeff}
 .chip.rt.on em{background:rgba(67,178,255,.28);color:#f2f9ff}
 
+/* ── 📌 내 관심종목 (필터와 무관하게 고정) ──── */
+.pinned{padding-top:4px}
+.pinhead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:2px 2px 8px}
+.pinhead .t{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:#ffe2ad}
+.pinhead .h{font-size:10.5px;color:var(--dim);letter-spacing:-.15px}
+.card.pin{border-color:rgba(255,181,71,.34);
+  background:linear-gradient(180deg,#1a2130 0%,var(--card) 100%);
+  box-shadow:0 0 0 1px rgba(255,181,71,.07),0 10px 26px -16px rgba(255,181,71,.45);
+  margin-bottom:4px}
+.card.pin::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#ffcd78,#ffa638)}
+.card.pin .h{padding-left:5px}
+.tag.pin{color:#241604;background:linear-gradient(180deg,#ffcd78,#ffa638);
+  border:1px solid #ffc266;font-weight:800}
+
 /* ── cards ────────────────────────────────── */
 main{padding-top:2px}
 .card{
@@ -275,6 +290,8 @@ footer b{color:#7d93ab;font-weight:600}
       <div><div class="k">코스피/코스닥</div><div class="v" id="statMix">–</div></div>
     </div>
   </header>
+
+  <section class="pinned" id="pinned" hidden></section>
 
   <section class="controls">
     <div class="seg" id="segPeriod">
@@ -903,20 +920,47 @@ footer b{color:#7d93ab;font-weight:600}
     el.innerHTML = html;
   }
 
+  // ── 📌 내 관심종목: 박스권·왕복 필터와 상관없이 항상 위에 고정 ──
+  var PINNED_CODES = ["009450"];          // 경동나비엔
+
+  function pinnedStock(){
+    for (var i = 0; i < PINNED_CODES.length; i++){
+      for (var j = 0; j < STOCKS.length; j++){
+        if (STOCKS[j].code === PINNED_CODES[i]) return STOCKS[j];
+      }
+    }
+    return null;
+  }
+
+  function renderPinned(){
+    var el = document.getElementById("pinned");
+    if (!el) return;
+    var s = state.q ? null : pinnedStock();      // 검색 중에는 보이지 않는다
+    if (!s){ el.innerHTML = ""; el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<div class="pinhead"><span class="t">📌 내 관심종목</span>' +
+      '<span class="h">박스권·왕복 필터와 상관없이 항상 위에 표시</span></div>' +
+      card(s, {pin:true});
+  }
+
   // ── 카드 ────────────────────────────────────────────
-  function card(s){
-    var p = periodOf(s);
+  function card(s, opts){
+    opts = opts || {};
+    var p = periodOf(s) || (opts.pin ? s.p["6"] : null);
+    var st = statusOf(s);
     var chg = s.chg || 0;
     var keep = (s.max_months > state.months)
       ? '<span class="tag keep">'+s.max_months+'개월 유지</span>' : '';
     var label = MONTH_LABEL[state.months];
-    return '<article class="card">'+
+    return '<article class="card'+(opts.pin?' pin':'')+'">'+
       '<div class="h">'+
         '<div>'+
           '<div class="name">'+esc(s.name)+'</div>'+
           '<div class="meta">'+
             '<span class="tag '+(s.market==="KOSPI"?"kospi":"kosdaq")+'">'+s.market+'</span>'+
-            '<span>'+s.code+'</span>'+keep+rtTag(p)+'<span>'+label+' '+nfmt(p.days)+'일</span>'+
+            '<span>'+s.code+'</span>'+keep+rtTag(p)+
+            (opts.pin ? '<span class="tag big '+st.cls+'">'+st.txt+'</span><span class="tag pin">📌 고정</span>' : '')+
+            '<span>'+label+' '+nfmt(p.days)+'일</span>'+
           '</div>'+
         '</div>'+
         '<div class="price">'+
@@ -969,6 +1013,7 @@ footer b{color:#7d93ab;font-weight:600}
   }
 
   function render(){
+    renderPinned();
     if (state.q) return renderSearch();
     updateChips();
     var list = STOCKS.filter(passes).sort(sortList);
