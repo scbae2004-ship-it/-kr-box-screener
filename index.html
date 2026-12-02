@@ -129,6 +129,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tag.pin{color:#241604;background:linear-gradient(180deg,#ffcd78,#ffa638);
   border:1px solid #ffc266;font-weight:800}
 
+/* ── 📰 최근 공시·이슈 (고정 카드 하단) ─────── */
+.news{margin-top:9px;padding-top:8px;border-top:1px dashed #22303f}
+.news-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
+  color:#cfd9e6;letter-spacing:-.2px}
+.news-h .d{margin-left:auto;font-size:10px;font-weight:600;color:var(--dim);letter-spacing:-.1px}
+.news ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.news li{min-width:0}
+.news li a{display:flex;gap:6px;align-items:baseline;text-decoration:none;color:var(--txt)}
+.news li a:active{opacity:.6}
+.news .dt{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;letter-spacing:-.1px}
+.news .tg{flex:0 0 auto;font-size:9.5px;font-weight:800;border-radius:5px;padding:1px 4px;
+  line-height:13px;letter-spacing:-.1px}
+.news .tg.dis{background:rgba(67,178,255,.15);color:#a8d8ff;border:1px solid rgba(67,178,255,.34)}
+.news .tg.nw{background:rgba(61,220,151,.14);color:#b6ffe0;border:1px solid rgba(61,220,151,.3)}
+.news .tt{min-width:0;font-size:11.5px;line-height:1.45;letter-spacing:-.2px;color:#dbe6f2}
+.news .tt .src{color:var(--dim);font-size:10px;margin-left:3px;white-space:nowrap}
+.news-none{margin-top:6px;font-size:11.5px;color:#9fb0c2;letter-spacing:-.2px}
+.news-sum{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.45;letter-spacing:-.15px}
+
 /* ── cards ────────────────────────────────── */
 main{padding-top:2px}
 .card{
@@ -943,6 +963,36 @@ footer b{color:#7d93ab;font-weight:600}
       card(s, {pin:true});
   }
 
+  // ── 📰 최근 공시·이슈 (data.json의 pinned_notes, 고정 카드에만) ──
+  function notesOf(code){
+    var n = (DATA && DATA.pinned_notes) || {};
+    return n[code] || null;
+  }
+  function newsBox(s){
+    var n = notesOf(s.code);
+    if (!n) return "";
+    var items = (n.items || []).slice(0, 3);        // 최대 3건
+    var h = '<div class="news"><div class="news-h"><span>📰 최근 공시·이슈</span>' +
+      (n.updated ? '<span class="d">기준 ' + esc(n.updated) + '</span>' : '') + '</div>';
+    if (items.length){
+      h += '<ul>';
+      for (var i = 0; i < items.length; i++){
+        var it = items[i] || {}, tag = it.tag || "뉴스";
+        h += '<li><a href="' + esc(it.url || "#") + '" target="_blank" rel="noopener">' +
+          '<span class="dt">' + esc(it.date || "") + '</span>' +
+          '<span class="tg ' + (tag === "공시" ? "dis" : "nw") + '">' + esc(tag) + '</span>' +
+          '<span class="tt">' + esc(it.title || "") +
+            (it.source ? '<span class="src">' + esc(it.source) + '</span>' : '') +
+          '</span></a></li>';
+      }
+      h += '</ul>';
+    } else {
+      h += '<div class="news-none">최근 주가 영향 특이 공시·뉴스 없음</div>';
+    }
+    if (n.summary) h += '<div class="news-sum">' + esc(n.summary) + '</div>';
+    return h + '</div>';
+  }
+
   // ── 카드 ────────────────────────────────────────────
   function card(s, opts){
     opts = opts || {};
@@ -972,6 +1022,7 @@ footer b{color:#7d93ab;font-weight:600}
       priceChart(s, p) +
       distRow(s, p) +
       entryRow(s, p) +
+      (opts.pin ? newsBox(s) : '') +
       '<div class="foot">'+
         '<div class="facts">'+
           '<span>박스 <b>'+pct(p.box)+'</b></span>'+
