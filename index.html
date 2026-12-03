@@ -1331,7 +1331,7 @@ footer b{color:#7d93ab;font-weight:600}
           '</div>' +
           (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') +
           '</div>' +
-          '<div class="tacc" data-code="' + esc(s.code) + '">' + themePanel(s.code, c) + '</div>' +
+          '<div class="tacc" data-code="' + esc(s.code) + '" data-chg="' + c + '">' + themePanel(s.code, c) + '</div>' +
         '</div>';
       }
       h += '</div></div>';
