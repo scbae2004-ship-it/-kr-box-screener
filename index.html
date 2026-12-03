@@ -149,6 +149,67 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .news-none{margin-top:6px;font-size:11.5px;color:#9fb0c2;letter-spacing:-.2px}
 .news-sum{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.45;letter-spacing:-.15px}
 
+/* ── 🔥 오늘의 첫날 급등 테마 (고정 카드 아래) ── */
+.themes{padding-top:2px}
+.themehead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:9px 2px 8px}
+.themehead .t{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:#ffc0a8}
+.themehead .h{font-size:10.5px;color:var(--dim);letter-spacing:-.15px}
+.themehead .d{margin-left:auto;font-size:10px;font-weight:600;color:var(--dim);
+  font-variant-numeric:tabular-nums;letter-spacing:-.1px}
+.tcard{border:1px solid rgba(255,126,88,.3);border-radius:var(--radius);
+  background:linear-gradient(180deg,#1d1922 0%,var(--card) 100%);
+  box-shadow:0 0 0 1px rgba(255,126,88,.06),0 10px 26px -18px rgba(255,126,88,.5);
+  padding:12px 13px 11px;margin-bottom:9px;position:relative;overflow:hidden}
+.tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#ffb07a,#ff6a4d)}
+.tcard .top{display:flex;align-items:flex-start;gap:8px}
+.tname{font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25}
+.tmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--dim)}
+.tbadge{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;line-height:15px;
+  color:#2a1108;background:linear-gradient(180deg,#ffb98d,#ff7d4f);border:1px solid #ffa273}
+.tchg{margin-left:auto;text-align:right;flex:0 0 auto}
+.tchg b{display:block;font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--up)}
+.tchg small{display:block;font-size:9.5px;color:var(--dim);margin-top:1px;letter-spacing:-.1px}
+.tsec{margin-top:9px}
+.tsec .lb{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#9fb2c6;letter-spacing:-.15px}
+.tsec .lb::after{content:"";flex:1;height:1px;background:#1f2b39}
+.twhy{margin:5px 0 0;font-size:11.5px;line-height:1.58;letter-spacing:-.2px;color:#d3dfec}
+.tlist{margin-top:5px;display:flex;flex-direction:column;gap:6px}
+.trow{padding:7px 9px;border-radius:11px;background:#141e2b;border:1px solid #1e2b3a}
+.trow .l1{display:flex;align-items:baseline;gap:5px}
+.trow .nm{font-size:12.5px;font-weight:800;letter-spacing:-.25px;color:#eaf2fb}
+.trow .cd{font-size:9.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.trow .rl{font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;line-height:13px;letter-spacing:-.05px;
+  color:#ffd7c2;background:rgba(255,126,88,.14);border:1px solid rgba(255,126,88,.34)}
+.trow .rl.lim{color:#2a1108;background:linear-gradient(180deg,#ffb98d,#ff7d4f);border-color:#ffa273}
+.trow .px{margin-left:auto;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.trow .px .v{font-size:12.5px;font-weight:800;color:#eaf2fb}
+.trow .px .c{font-size:11px;font-weight:800;margin-left:3px}
+.trow .l2{margin-top:3px;font-size:10px;color:#8ba0b8;letter-spacing:-.1px;font-variant-numeric:tabular-nums}
+.trow .l2 b{color:#b8c9db;font-weight:700}
+.trow .nt{margin-top:3px;font-size:10.5px;line-height:1.45;color:#8798ab;letter-spacing:-.15px}
+.tpt{margin:5px 0 0;font-size:11px;line-height:1.55;letter-spacing:-.2px;color:#c3d2e2;
+  padding-left:8px;border-left:2px solid #24405c}
+.tpt.warn{border-left-color:#6b4320;color:#cbb9a6}
+.tpt b{font-weight:800;color:#e8f1fb}
+.tpt.warn b{color:#ffd9a8}
+.tfoot{margin-top:9px;padding-top:7px;border-top:1px dashed #22303f}
+.tfoot .ck{font-size:10px;line-height:1.5;color:var(--dim);letter-spacing:-.15px}
+.tfoot .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.tfoot .src a{font-size:10px;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:-.15px}
+.tfoot .src a:active{opacity:.6}
+.texc{margin:2px 2px 9px;font-size:10px;line-height:1.6;color:var(--dim);letter-spacing:-.15px}
+.texc b{color:#93a7bd;font-weight:700}
+.tempty{border:1px solid #22303f;border-radius:var(--radius);background:var(--card);
+  padding:14px 13px;text-align:center;font-size:12px;color:#9fb0c2;letter-spacing:-.2px;margin-bottom:9px}
+.tempty b{color:#dbe6f2}
+@media (max-width:430px){
+  .themehead{row-gap:2px}
+  .themehead .t{flex:1 1 auto}
+  .themehead .d{order:2;margin-left:auto}
+  .themehead .h{order:3;flex:1 1 100%;font-size:10px}
+}
+
 /* ── cards ────────────────────────────────── */
 main{padding-top:2px}
 .card{
@@ -312,6 +373,8 @@ footer b{color:#7d93ab;font-weight:600}
   </header>
 
   <section class="pinned" id="pinned" hidden></section>
+
+  <section class="themes" id="themes" hidden></section>
 
   <section class="controls">
     <div class="seg" id="segPeriod">
@@ -963,6 +1026,95 @@ footer b{color:#7d93ab;font-weight:600}
       card(s, {pin:true});
   }
 
+  // ── 🔥 오늘의 첫날 급등 테마 (data.json의 theme_notes, 경동나비엔 카드 바로 아래) ──
+  function renderThemes(){
+    var el = document.getElementById("themes");
+    if (!el) return;
+    var tn = (DATA && DATA.theme_notes) || null;
+    if (state.q || !tn){ el.innerHTML = ""; el.hidden = true; return; }   // 검색 중에는 숨김
+    el.hidden = false;
+    var themes = tn.themes || [];
+    var h = '<div class="themehead"><span class="t">🔥 오늘의 첫날 급등 테마</span>' +
+      '<span class="h">2~3일 연속 오른 테마는 제외</span>' +
+      (tn.base_date ? '<span class="d">' + esc(tn.base_date) + ' 종가 기준</span>' : '') + '</div>';
+    if (!themes.length){
+      h += '<div class="tempty"><b>오늘 첫날 급등 테마 없음</b><br>' +
+        '테마 전체가 처음으로 동반 급등한 1일차 테마가 없습니다.</div>';
+    }
+    for (var i = 0; i < themes.length; i++) h += themeCard(themes[i]);
+    var exc = tn.excluded || [];
+    if (exc.length){
+      var parts = [];
+      for (var k = 0; k < exc.length; k++){
+        var ex = exc[k];
+        parts.push('<b>' + esc(ex.name) + '</b>' + (ex.chg != null ? ' ' + pct(ex.chg, 1) : '') +
+          ' — ' + esc(ex.reason || ''));
+      }
+      h += '<div class="texc">오늘 제외: ' + parts.join(' · ') + '</div>';
+    }
+    el.innerHTML = h;
+  }
+
+  function themeCard(t){
+    var chg = Number(t.change_pct || 0), st = t.stocks || [];
+    var base = ((DATA && DATA.theme_notes) || {}).base_date || '';
+    var h = '<article class="tcard">' +
+      '<div class="top"><div>' +
+        '<div class="tname">' + esc(t.name) + '</div>' +
+        '<div class="tmeta">' +
+          '<span class="tbadge">' + esc(t.day_label || ((t.day || 1) + '일차')) + '</span>' +
+          (base ? '<span>' + esc(base) + '</span>' : '') +
+          (t.market ? '<span>' + esc(t.market) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="tchg"><b>' + sign(chg) + pct(chg) + '</b><small>' +
+        (t.rise != null && t.total != null ? t.rise + '/' + t.total + ' 상승' : '테마 평균') +
+      '</small></div></div>';
+    if (t.catalyst)
+      h += '<div class="tsec"><div class="lb">상승 이유</div><p class="twhy">' + esc(t.catalyst) + '</p></div>';
+    if (st.length){
+      h += '<div class="tsec"><div class="lb">주요 종목</div><div class="tlist">';
+      for (var i = 0; i < st.length; i++){
+        var s = st[i], c = Number(s.chg || 0);
+        h += '<div class="trow">' +
+          '<div class="l1">' +
+            '<span class="nm">' + esc(s.name) + '</span>' +
+            '<span class="cd">' + esc(s.code || '') + '</span>' +
+            (s.tag ? '<span class="rl' + (s.tag === '상한가' ? ' lim' : '') + '">' + esc(s.tag) + '</span>' : '') +
+            (s.role ? '<span class="rl">' + esc(s.role) + '</span>' : '') +
+            '<span class="px"><span class="v">' + nfmt(s.close) + '</span>' +
+              '<span class="c ' + cls(c) + '">' + sign(c) + pct(c) + '</span></span>' +
+          '</div>' +
+          '<div class="l2">거래대금 <b>' + eok(s.val_eok) + '</b>' +
+            (s.mcap_eok ? ' · 시총 <b>' + eok(s.mcap_eok) + '</b>' : '') +
+            (s.vr != null ? ' · 거래 <b>' + (Number(s.vr) >= 10 ? Math.round(Number(s.vr)) : Math.round(Number(s.vr) * 10) / 10) + 'x</b>' : '') +
+          '</div>' +
+          (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') +
+        '</div>';
+      }
+      h += '</div></div>';
+    }
+    var p = t.points || {};
+    if (p.hold || p.caution){
+      h += '<div class="tsec"><div class="lb">투자 참고</div>';
+      if (p.hold) h += '<p class="tpt">' + esc(p.hold) + '</p>';
+      if (p.caution) h += '<p class="tpt warn">' + esc(p.caution) + '</p>';
+      h += '</div>';
+    }
+    h += '<div class="tfoot">';
+    if (t.check) h += '<div class="ck">✅ 첫날 검증: ' + esc(t.check) + '</div>';
+    var src = t.sources || [];
+    if (src.length){
+      h += '<div class="src">';
+      for (var j = 0; j < src.length; j++){
+        h += '<a href="' + esc(src[j].url || '#') + '" target="_blank" rel="noopener">' +
+          esc(src[j].office || '기사') + ' · ' + esc(src[j].date || '') + '</a>';
+      }
+      h += '</div>';
+    }
+    return h + '</div></article>';
+  }
+
   // ── 📰 최근 공시·이슈 (data.json의 pinned_notes, 고정 카드에만) ──
   function notesOf(code){
     var n = (DATA && DATA.pinned_notes) || {};
@@ -1065,6 +1217,7 @@ footer b{color:#7d93ab;font-weight:600}
 
   function render(){
     renderPinned();
+    renderThemes();
     if (state.q) return renderSearch();
     updateChips();
     var list = STOCKS.filter(passes).sort(sortList);
