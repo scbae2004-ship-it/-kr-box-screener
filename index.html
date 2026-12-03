@@ -203,6 +203,48 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tempty{border:1px solid #22303f;border-radius:var(--radius);background:var(--card);
   padding:14px 13px;text-align:center;font-size:12px;color:#9fb0c2;letter-spacing:-.2px;margin-bottom:9px}
 .tempty b{color:#dbe6f2}
+
+/* ── 테마 종목 차트: 행을 누르면 아래로 펼쳐짐 ── */
+.titem{display:flex;flex-direction:column}
+.trow{cursor:pointer;transition:background .15s,border-color .15s}
+.trow:active{background:#182434}
+.trow.open{border-color:rgba(255,126,88,.55);background:#171f2d}
+.trow .l2{display:flex;align-items:baseline;gap:6px}
+.trow .l2t{min-width:0;flex:1 1 auto}
+.trow .thint{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;
+  color:#ffb59a;letter-spacing:-.1px;white-space:nowrap}
+.trow .thint svg{width:10px;height:10px;stroke:#ffb59a;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.trow.open .thint{color:#ffd7c2}
+.trow.open .thint svg{stroke:#ffd7c2;transform:scaleY(-1)}
+.tacc{max-height:0;overflow:hidden;opacity:0;transition:max-height .26s ease,opacity .2s ease}
+.tacc.open{max-height:560px;opacity:1}
+.tacc-in{padding:7px 1px 2px}
+.tch-head{display:flex;align-items:center;gap:6px;margin:0 2px 5px}
+.tch-chg{font-size:11px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.tch-rng{margin-left:auto;display:flex;border:1px solid #24374d;border-radius:7px;overflow:hidden;flex:0 0 auto}
+.tch-rng button{-webkit-appearance:none;appearance:none;background:#101b28;border:0;color:#8ba0b8;
+  font:inherit;font-size:9.5px;font-weight:800;padding:2px 7px;letter-spacing:-.1px;line-height:15px}
+.tch-rng button + button{border-left:1px solid #24374d}
+.tch-rng button.on{background:#1d3350;color:#cfe3f7}
+.tch-wrap{position:relative;border-radius:9px;overflow:hidden;background:#0b131e;
+  border:1px solid rgba(34,48,63,.75)}
+.tch-wrap svg{display:block;width:100%;height:126px}
+.tch-wrap text{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.tch-wrap .lbl{font-size:8px;font-weight:700}
+.tch-wrap .prc{font-size:9.5px;font-weight:800;letter-spacing:-.3px}
+.tch-axis{display:flex;justify-content:space-between;margin:4px 3px 0;font-size:9px;color:#5a7085;
+  letter-spacing:-.1px;font-variant-numeric:tabular-nums}
+.tch-sum{margin:6px 2px 0;display:flex;align-items:flex-start;gap:6px;font-size:10.5px;line-height:1.45;
+  color:#a9bccf;letter-spacing:-.15px}
+.tch-sum .txt{flex:1 1 auto;min-width:0}
+.tch-sum b{color:#e8f1fb;font-weight:800}
+.tch-sum .up{color:var(--up)}
+.tch-sum .down{color:var(--down)}
+.tch-sum a{flex:0 0 auto;color:var(--accent);text-decoration:none;font-weight:700;font-size:10px;
+  background:rgba(67,178,255,.1);border:1px solid rgba(67,178,255,.22);border-radius:7px;padding:2px 6px}
+.tch-sum a:active{opacity:.6}
+.tch-none{font-size:10.5px;color:#8ba0b8;padding:6px 2px}
 @media (max-width:430px){
   .themehead{row-gap:2px}
   .themehead .t{flex:1 1 auto}
@@ -318,7 +360,8 @@ main{padding-top:2px}
 .xb{top:3px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:#e6f0fb;
   background:#1a2839;border:1px solid #2e445d;border-radius:5px;padding:0 5px;line-height:15px;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-.ch-wrap.on .xh,.ch-wrap.on .xp,.ch-wrap.on .xb{opacity:1}
+.ch-wrap.on .xh,.ch-wrap.on .xp,.ch-wrap.on .xb,
+.tch-wrap.on .xh,.tch-wrap.on .xp,.tch-wrap.on .xb{opacity:1}
 .entry .ezone{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
   font-size:9.5px;font-weight:800;color:#7bf0c0;background:rgba(61,220,151,.16);
   border:1px solid rgba(61,220,151,.5);border-radius:7px;padding:0 6px;line-height:15px;white-space:nowrap}
@@ -872,9 +915,201 @@ footer b{color:#7d93ab;font-weight:600}
   function chartHideSoon(){
     if (_hideT) clearTimeout(_hideT);
     _hideT = setTimeout(function(){
-      var w = document.querySelector(".ch-wrap.on");
+      var w = document.querySelector(".ch-wrap.on, .tch-wrap.on");
       if (w) w.classList.remove("on");
     }, 1600);
+  }
+
+  // ── 🔥 테마 종목 차트: 행을 누르면 최근 3/6개월 종가 차트가 아래로 펼쳐진다 ──
+  var TCH = 126, T_PT = 16, T_PB = 12, T_PL = 3;
+  var themeRange = {};                       // 종목코드 → 60(3개월) | 120(6개월)
+
+  function themeChartW(){
+    var vw = window.innerWidth || 390;
+    return Math.max(190, Math.round(Math.min(vw, 620) - 58));   // wrap·카드·행 패딩 제외
+  }
+  // spark_dates(전 종목 공통 거래일)에서 i번째 종가의 날짜를 찾는다
+  function sparkDateAt(i, all){
+    var ds = (DATA && DATA.meta && DATA.meta.spark_dates) || null;
+    if (!ds || !ds.length) return "";
+    var k = ds.length - all + i;
+    return (k >= 0 && k < ds.length) ? ds[k] : "";
+  }
+  function mdLabel(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? (Number(m[2]) + "/" + Number(m[3])) : "";
+  }
+
+  function themeChartBody(s, chg, range, W){
+    var a = (s && s.spark) || [];
+    if (a.length < 12 || !(W > 0)) return '<div class="tch-none">차트를 그릴 일봉이 부족합니다.</div>';
+    var all = a.length, n = Math.min(range, all), off = all - n, i;
+    var v = a.slice(off);
+    var ma = maLine(a, 20).slice(off);
+    var today = v[n - 1];
+    // 저항대 = 직전 20거래일 최고 종가(첫날 급등이 뚫은 단기 박스 상단)
+    var priorHi = v[n - 2];
+    for (i = Math.max(0, n - 21); i < n - 1; i++) if (v[i] > priorHi) priorHi = v[i];
+    var resLb = n >= 8 ? "20일 고점" : "직전 고점";
+    var mn = v[0], mx = v[0];
+    for (i = 1; i < n; i++){ if (v[i] < mn) mn = v[i]; if (v[i] > mx) mx = v[i]; }
+    var d0 = Math.min(mn, priorHi), d1 = Math.max(mx, priorHi);
+    var sp = d1 - d0; if (sp <= 0) sp = Math.max(1, d1 * 0.02);
+    var y0 = d0 - sp * 0.10, y1 = d1 + sp * 0.10;
+    var H = TCH, innerH = H - T_PT - T_PB;
+    var priS = nfmt(priorHi);
+    var padR = Math.ceil(txtW(priS, 9.5)) + 9;
+    var plotR = W - padR;
+    function X(k){ return T_PL + (plotR - T_PL) * k / (n - 1); }
+    function Y(val){ return Math.max(1, Math.min(H - 1, T_PT + innerH * (1 - (val - y0) / (y1 - y0)))); }
+    var col = today >= v[0] ? "#ff5e6e" : "#4d8dff";       // 국내 관례: 상승 홍색, 하락 청색
+    var gid = "tg" + (++chartSeq), bid = "tb" + chartSeq;
+    var broke = today > priorHi;
+    var gap = (today / priorHi - 1) * 100;
+
+    // ── 머리말: 테마 카드와 같은 전일 대비 + 기간 전환 ──
+    var o = '<div class="tch-head">' +
+      '<span class="tch-chg ' + cls(chg) + '">전일 대비 ' + sign(chg) + pct(chg) + '</span>' +
+      '<span class="tch-rng">' +
+        '<button type="button" data-r="60" class="' + (range <= 60 ? "on" : "") + '">3개월</button>' +
+        '<button type="button" data-r="120" class="' + (range > 60 ? "on" : "") + '">6개월</button>' +
+      '</span></div>';
+
+    o += '<div class="tch-wrap" data-code="' + esc(s.code) + '" data-w="' + W + '" data-pr="' + padR +
+      '" data-y0="' + y0.toFixed(2) + '" data-y1="' + y1.toFixed(2) + '" data-h="' + H +
+      '" data-off="' + off + '" data-n="' + n + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + col + '" stop-opacity=".22"/>' +
+          '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="' + bid + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ff7d4f" stop-opacity=".30"/>' +
+          '<stop offset="1" stop-color="#ff7d4f" stop-opacity=".04"/></linearGradient>' +
+      '</defs>';
+
+    // 종가 아래 영역
+    var pts = [], d = "";
+    for (i = 0; i < n; i++){
+      var px = X(i).toFixed(1), py = Y(v[i]).toFixed(1);
+      pts.push(px + "," + py);
+      d += (i ? "L" : "M") + px + " " + py;
+    }
+    o += '<path d="' + d + 'L' + plotR.toFixed(1) + ' ' + (H - 1) + 'L' + T_PL + ' ' + (H - 1) + 'Z" fill="url(#' + gid + ')"/>';
+
+    // 돌파 구간(직전 고점 위로 올라간 부분) 띠
+    var yp = Y(priorHi);
+    if (broke){
+      var yt = Y(today), bx = X(Math.floor(n * 0.55));
+      if (yp - yt > 1)
+        o += '<rect x="' + bx.toFixed(1) + '" y="' + yt.toFixed(1) + '" width="' + (plotR - bx).toFixed(1) +
+             '" height="' + (yp - yt).toFixed(1) + '" fill="url(#' + bid + ')"/>';
+    }
+
+    // 직전 고점(저항) 점선 + 오른쪽 가격 눈금
+    o += '<line x1="0" y1="' + yp.toFixed(1) + '" x2="' + plotR.toFixed(1) + '" y2="' + yp.toFixed(1) +
+         '" stroke="#ff9d5c" stroke-opacity=".72" stroke-width="1" stroke-dasharray="4 3"/>';
+    o += '<text class="lbl" fill="#e8a26f" x="' + (W - 4) + '" y="' + Math.max(8, yp - 4).toFixed(1) +
+         '" text-anchor="end">' + resLb + '</text>';
+    o += '<text class="prc" fill="#ffc99b" x="' + (W - 4) + '" y="' + Math.min(H - 3, yp + 8).toFixed(1) +
+         '" text-anchor="end">' + priS + '</text>';
+
+    // 20일 이동평균선
+    var md = "", started = false;
+    for (i = 0; i < n; i++){
+      if (ma[i] == null) continue;
+      md += (started ? "L" : "M") + X(i).toFixed(1) + " " + Y(ma[i]).toFixed(1);
+      started = true;
+    }
+    if (md)
+      o += '<path d="' + md + '" fill="none" stroke="#a18bff" stroke-opacity=".62" stroke-width="1"' +
+           ' stroke-dasharray="2.5 2.5" stroke-linecap="round"/>';
+
+    // 종가선 + 오늘 종가 강조 점
+    o += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col +
+         '" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>';
+    var cxp = X(n - 1).toFixed(1), cyp = Y(today).toFixed(1);
+    o += '<circle cx="' + cxp + '" cy="' + cyp + '" r="6" fill="' + col + '" fill-opacity=".22"/>';
+    o += '<circle cx="' + cxp + '" cy="' + cyp + '" r="3" fill="' + col +
+         '" stroke="#0b131e" stroke-width="1.5"/>';
+    o += '</svg><div class="xh"></div><div class="xp"></div><div class="xb"></div></div>';
+
+    // 가로축: 시작일 ~ 오늘
+    o += '<div class="tch-axis"><span>' + (mdLabel(sparkDateAt(off, all)) || chartAxis(n)) + '</span>' +
+      '<span>' + (mdLabel(sparkDateAt(all - 1, all)) ? mdLabel(sparkDateAt(all - 1, all)) + ' 오늘' : '오늘') + '</span></div>';
+
+    // 한 줄 요약: 직전 고점 돌파 폭 + 20일선
+    var m20 = ma[n - 1];
+    var bits = [];
+    bits.push(broke
+      ? '직전 ' + resLb + ' 돌파 <b>+' + gap.toFixed(1) + '%</b>'
+      : '직전 ' + resLb + '까지 <b>-' + Math.abs(gap).toFixed(1) + '%</b>');
+    if (m20 != null) bits.push('<span class="' + (today >= m20 ? "up" : "down") + '">20일선 ' + (today >= m20 ? "위" : "아래") + '</span>');
+    o += '<div class="tch-sum"><span class="txt">' + bits.join(' · ') + '</span>' +
+      '<a href="https://finance.naver.com/item/main.naver?code=' + encodeURIComponent(s.code) + '"' +
+      ' target="_blank" rel="noopener">네이버 금융</a></div>';
+    return o;
+  }
+
+  function themePanel(code, chg){
+    var s = stockByCode(code);
+    var range = themeRange[code] || 60;
+    var inner = themeChartBody(s, chg, range, themeChartW());
+    return '<div class="tacc-in">' + inner + '</div>';
+  }
+
+  // 차트를 누르거나 마우스를 올리면 그 시점 날짜·종가를 보여준다
+  function themePoint(wrap, clientX){
+    var code = wrap.dataset.code, s = code ? stockByCode(code) : null;
+    if (!s || !s.spark || s.spark.length < 2) return;
+    var a = s.spark, all = a.length;
+    var W = Number(wrap.dataset.w), padR = Number(wrap.dataset.pr);
+    var y0 = Number(wrap.dataset.y0), y1 = Number(wrap.dataset.y1);
+    var H = Number(wrap.dataset.h) || TCH, off = Number(wrap.dataset.off) || 0;
+    var n = Math.min(Number(wrap.dataset.n) || 60, all - off);
+    if (!W || !(y1 > y0) || n < 2) return;
+    var plotR = W - padR;
+    var r = wrap.getBoundingClientRect();
+    var x = (clientX - r.left) * (W / (r.width || W));
+    var k = Math.round((x - T_PL) / Math.max(1, plotR - T_PL) * (n - 1));
+    k = Math.max(0, Math.min(n - 1, k));
+    var val = a[off + k];
+    var yp = T_PT + (H - T_PT - T_PB) * (1 - (val - y0) / (y1 - y0));
+    var left = (T_PL + (plotR - T_PL) * k / (n - 1)) / W * 100;
+    var xh = wrap.querySelector(".xh"), xp = wrap.querySelector(".xp"), xb = wrap.querySelector(".xb");
+    if (!xh || !xp || !xb) return;
+    xh.style.left = left.toFixed(2) + "%";
+    xp.style.left = left.toFixed(2) + "%";
+    xp.style.top = Math.max(0, Math.min(H, yp)).toFixed(1) + "px";
+    var iso = sparkDateAt(off + k, all);
+    xb.textContent = (iso ? mdLabel(iso) + " · " : "") + nfmt(val) + "원" + (k === n - 1 ? " (오늘)" : "");
+    xb.style.left = Math.max(15, Math.min(85, left)).toFixed(1) + "%";
+    wrap.classList.add("on");
+  }
+
+  // 행을 누르면 펼치고/접는다 (한 번에 한 종목만)
+  function toggleTheme(row){
+    var item = row.parentNode;
+    var panel = item && item.querySelector ? item.querySelector(".tacc") : null;
+    var isOpen = row.classList.contains("open");
+    var opens = document.querySelectorAll(".trow.open");
+    for (var i = 0; i < opens.length; i++){
+      var r0 = opens[i];
+      if (r0 === row) continue;
+      r0.classList.remove("open");
+      r0.setAttribute("aria-expanded", "false");
+      var p0 = r0.parentNode && r0.parentNode.querySelector ? r0.parentNode.querySelector(".tacc") : null;
+      if (p0) p0.classList.remove("open");
+    }
+    if (isOpen){
+      row.classList.remove("open");
+      row.setAttribute("aria-expanded", "false");
+      if (panel) panel.classList.remove("open");
+      return;
+    }
+    row.classList.add("open");
+    row.setAttribute("aria-expanded", "true");
+    if (panel) panel.classList.add("open");
   }
 
   function distRow(s, p){
@@ -1073,10 +1308,12 @@ footer b{color:#7d93ab;font-weight:600}
     if (t.catalyst)
       h += '<div class="tsec"><div class="lb">상승 이유</div><p class="twhy">' + esc(t.catalyst) + '</p></div>';
     if (st.length){
-      h += '<div class="tsec"><div class="lb">주요 종목</div><div class="tlist">';
+      h += '<div class="tsec"><div class="lb">주요 종목 <span style="font-weight:600;color:var(--dim)">— 종목을 누르면 차트</span></div><div class="tlist">';
       for (var i = 0; i < st.length; i++){
         var s = st[i], c = Number(s.chg || 0);
-        h += '<div class="trow">' +
+        h += '<div class="titem">' +
+          '<div class="trow" data-code="' + esc(s.code) + '" data-chg="' + c + '" role="button" tabindex="0"' +
+            ' aria-expanded="false">' +
           '<div class="l1">' +
             '<span class="nm">' + esc(s.name) + '</span>' +
             '<span class="cd">' + esc(s.code || '') + '</span>' +
@@ -1085,11 +1322,16 @@ footer b{color:#7d93ab;font-weight:600}
             '<span class="px"><span class="v">' + nfmt(s.close) + '</span>' +
               '<span class="c ' + cls(c) + '">' + sign(c) + pct(c) + '</span></span>' +
           '</div>' +
-          '<div class="l2">거래대금 <b>' + eok(s.val_eok) + '</b>' +
+          '<div class="l2"><span class="l2t">거래대금 <b>' + eok(s.val_eok) + '</b>' +
             (s.mcap_eok ? ' · 시총 <b>' + eok(s.mcap_eok) + '</b>' : '') +
             (s.vr != null ? ' · 거래 <b>' + (Number(s.vr) >= 10 ? Math.round(Number(s.vr)) : Math.round(Number(s.vr) * 10) / 10) + 'x</b>' : '') +
+            '</span>' +
+            '<span class="thint"><svg viewBox="0 0 12 12" aria-hidden="true">' +
+              '<polyline points="1.5,8.8 4.3,5 6.8,7.1 10.5,2.6"/></svg>차트</span>' +
           '</div>' +
           (s.note ? '<div class="nt">' + esc(s.note) + '</div>' : '') +
+          '</div>' +
+          '<div class="tacc" data-code="' + esc(s.code) + '">' + themePanel(s.code, c) + '</div>' +
         '</div>';
       }
       h += '</div></div>';
@@ -1317,6 +1559,58 @@ footer b{color:#7d93ab;font-weight:600}
       listEl.addEventListener("pointerup", hideChartNow);
       listEl.addEventListener("pointercancel", hideChartNow);
       listEl.addEventListener("pointerleave", function(){ if (activeChart) hideChartNow(); });
+    }
+    // 🔥 테마 종목: 행 누르면 인라인 차트 펼침 · 차트 누르면 날짜·종가
+    var themesEl = document.getElementById("themes");
+    if (themesEl){
+      var tActive = null;
+      function tShow(w, x){
+        if (_hideT){ clearTimeout(_hideT); _hideT = null; }
+        themePoint(w, x);
+      }
+      themesEl.addEventListener("click", function(e){
+        var t = e.target;
+        var rb = (t && t.closest) ? t.closest(".tch-rng button") : null;
+        if (rb){
+          var panel = rb.closest(".tacc");
+          var code = panel && panel.dataset.code;
+          if (code){
+            var s = stockByCode(code);
+            var r = Number(rb.dataset.r) || 60;
+            if (s){ themeRange[code] = r; panel.innerHTML = themePanel(code, Number(panel.dataset.chg || 0)); }
+          }
+          return;
+        }
+        var row = (t && t.closest) ? t.closest(".trow") : null;
+        if (row) toggleTheme(row);
+      });
+      themesEl.addEventListener("keydown", function(e){
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var t = e.target;
+        var row = (t && t.closest) ? t.closest(".trow") : null;
+        if (row){ e.preventDefault(); toggleTheme(row); }
+      });
+      themesEl.addEventListener("pointerdown", function(e){
+        var t = e.target;
+        var w = (t && t.closest) ? t.closest(".tch-wrap") : null;
+        if (!w) return;
+        tActive = w; tShow(w, e.clientX);
+      });
+      themesEl.addEventListener("pointermove", function(e){
+        var t = e.target;
+        if (e.pointerType === "mouse"){
+          var w = (t && t.closest) ? t.closest(".tch-wrap") : null;
+          if (w) tShow(w, e.clientX); else if (!tActive) chartHideSoon();
+          return;
+        }
+        if (tActive) tShow(tActive, e.clientX);
+      });
+      themesEl.addEventListener("pointerup", function(){
+        tActive = null; chartHideSoon();
+      });
+      themesEl.addEventListener("pointercancel", function(){
+        tActive = null; chartHideSoon();
+      });
     }
     // 화면 폭이 바뀌면 차트 폭도 다시 계산
     var rt = null;
