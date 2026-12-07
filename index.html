@@ -149,7 +149,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .news-none{margin-top:6px;font-size:11.5px;color:#9fb0c2;letter-spacing:-.2px}
 .news-sum{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.45;letter-spacing:-.15px}
 
-/* ── 🔥 오늘의 첫날 급등 테마 (고정 카드 아래) ── */
+/* ── 🔥 오늘의 급등 테마 (1일차·2일차 연속, 고정 카드 아래) ── */
 .themes{padding-top:2px}
 .themehead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:9px 2px 8px}
 .themehead .t{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:#ffc0a8}
@@ -165,8 +165,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tcard .top{display:flex;align-items:flex-start;gap:8px}
 .tname{font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25}
 .tmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--dim)}
-.tbadge{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;line-height:15px;
-  color:#2a1108;background:linear-gradient(180deg,#ffb98d,#ff7d4f);border:1px solid #ffa273}
+.tcard.d2{border-color:rgba(139,108,255,.32);
+  box-shadow:0 0 0 1px rgba(139,108,255,.07),0 10px 26px -18px rgba(139,108,255,.55)}
+.tcard.d2::before{background:linear-gradient(180deg,#a98bff,#5b3fd0)}
+/* 일차 배지: 1일차 신규 = 빨강/주황 · 2일차 연속 = 보라 */
+.tday{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;
+  line-height:15px;white-space:nowrap}
+.tday.d1{color:#2a1108;background:linear-gradient(180deg,#ffb98d,#ff7d4f);border:1px solid #ffa273}
+.tday.d2{color:#f4efff;background:linear-gradient(180deg,#8f6cf0,#5b3fd0);border:1px solid #a78bfa;
+  box-shadow:0 0 10px -2px rgba(139,108,255,.75)}
 /* 지속 가능성 배지: 초록=지속 가능 · 주황=조건부 지속 · 회색=단기 재료 */
 .tsus{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;
   line-height:15px;white-space:nowrap}
@@ -1286,13 +1293,19 @@ footer b{color:#7d93ab;font-weight:600}
     var tn = (DATA && DATA.theme_notes) || null;
     if (state.q || !tn){ el.innerHTML = ""; el.hidden = true; return; }   // 검색 중에는 숨김
     el.hidden = false;
-    var themes = tn.themes || [];
-    var h = '<div class="themehead"><span class="t">🔥 오늘의 첫날 급등 테마</span>' +
-      '<span class="h">2~3일 연속 오른 테마는 제외</span>' +
+    // 1일차 먼저, 그다음 2일차 연속 — day 오름차순(같은 일차는 원래 순서 유지)
+    var themes = (tn.themes || []).map(function(t, i){ return {t: t, i: i}; });
+    themes.sort(function(a, b){
+      var da = Number(a.t.day || 1), db = Number(b.t.day || 1);
+      return (da - db) || (a.i - b.i);
+    });
+    themes = themes.map(function(x){ return x.t; });
+    var h = '<div class="themehead"><span class="t">🔥 오늘의 급등 테마</span>' +
+      '<span class="h">1일차 신규 · 재료 살아있는 2일차 연속</span>' +
       (tn.base_date ? '<span class="d">' + esc(tn.base_date) + ' 종가 기준</span>' : '') + '</div>';
     if (!themes.length){
-      h += '<div class="tempty"><b>오늘 첫날 급등 테마 없음</b><br>' +
-        '테마 전체가 처음으로 동반 급등한 1일차 테마가 없습니다.</div>';
+      h += '<div class="tempty"><b>오늘 급등 테마 없음</b><br>' +
+        '1일차 신규 급등이나 2일차 연속 급등 테마가 없습니다.</div>';
     }
     for (var i = 0; i < themes.length; i++) h += themeCard(themes[i]);
     var exc = tn.excluded || [];
@@ -1325,11 +1338,15 @@ footer b{color:#7d93ab;font-weight:600}
     var chg = Number(t.change_pct || 0), st = t.stocks || [];
     var base = ((DATA && DATA.theme_notes) || {}).base_date || '';
     var sus = susOf(t), susK = susCls(sus);
-    var h = '<article class="tcard">' +
+    var day = Number(t.day || 1);
+    if (!(day >= 1)) day = 1;
+    var dayK = day >= 2 ? 'd2' : 'd1';                 // 1일차=빨강/주황 · 2일차 연속=보라
+    var dayLb = t.day_label || (day >= 2 ? day + '일차 연속 급등' : '1일차 급등');
+    var h = '<article class="tcard' + (day >= 2 ? ' d2' : '') + '">' +
       '<div class="top"><div>' +
         '<div class="tname">' + esc(t.name) + '</div>' +
         '<div class="tmeta">' +
-          '<span class="tbadge">' + esc(t.day_label || ((t.day || 1) + '일차')) + '</span>' +
+          '<span class="tday ' + dayK + '">' + esc(dayLb) + '</span>' +
           (sus ? '<span class="tsus ' + susK + '">' + esc(sus) + '</span>' : '') +
           (base ? '<span>' + esc(base) + '</span>' : '') +
           (t.market ? '<span>' + esc(t.market) + '</span>' : '') +
@@ -1383,7 +1400,7 @@ footer b{color:#7d93ab;font-weight:600}
       h += '</div>';
     }
     h += '<div class="tfoot">';
-    if (t.check) h += '<div class="ck">✅ 첫날 검증: ' + esc(t.check) + '</div>';
+    if (t.check) h += '<div class="ck">✅ ' + (day >= 2 ? day + '일차 검증' : '첫날 검증') + ': ' + esc(t.check) + '</div>';
     var src = t.sources || [];
     if (src.length){
       h += '<div class="src">';
