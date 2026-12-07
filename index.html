@@ -167,6 +167,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tmeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--dim)}
 .tbadge{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;line-height:15px;
   color:#2a1108;background:linear-gradient(180deg,#ffb98d,#ff7d4f);border:1px solid #ffa273}
+/* 지속 가능성 배지: 초록=지속 가능 · 주황=조건부 지속 · 회색=단기 재료 */
+.tsus{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:1px 6px;border-radius:6px;
+  line-height:15px;white-space:nowrap}
+.tsus.go{color:#03291b;background:linear-gradient(180deg,#83f4c7,#23c98b);border:1px solid #4ce0a6;
+  box-shadow:0 0 9px -2px rgba(35,201,139,.8)}
+.tsus.cond{color:#2d1902;background:linear-gradient(180deg,#ffd98f,#ffa62c);border:1px solid #ffc163}
+.tsus.short{color:#cdd9e5;background:#2b3a4a;border:1px solid #3d5064}
+.tsusbox{margin-top:8px;display:flex;align-items:flex-start;gap:6px;border-radius:10px;
+  padding:7px 9px;font-size:11px;line-height:1.5;letter-spacing:-.2px;border:1px solid transparent}
+.tsusbox .ic{flex:0 0 auto;font-size:10.5px;line-height:1.55}
+.tsusbox b{font-weight:800;margin-right:1px}
+.tsusbox.go{background:rgba(35,201,139,.11);border-color:rgba(35,201,139,.36);color:#b6efd8}
+.tsusbox.go b{color:#83f4c7}
+.tsusbox.cond{background:rgba(255,166,44,.11);border-color:rgba(255,166,44,.36);color:#ffdfae}
+.tsusbox.cond b{color:#ffc163}
+.tsusbox.short{background:rgba(151,170,190,.1);border-color:rgba(151,170,190,.3);color:#cfdbe7}
+.tsusbox.short b{color:#e6eef6}
 .tchg{margin-left:auto;text-align:right;flex:0 0 auto}
 .tchg b{display:block;font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--up)}
 .tchg small{display:block;font-size:9.5px;color:var(--dim);margin-top:1px;letter-spacing:-.1px}
@@ -1291,14 +1308,29 @@ footer b{color:#7d93ab;font-weight:600}
     el.innerHTML = h;
   }
 
+  // 지속 가능성: sustainability 문자열(없으면 sustainable boolean) → 배지 색 클래스
+  function susOf(t){
+    var s = t.sustainability;
+    if (!s) s = t.sustainable === true ? '지속 가능' : (t.sustainable === false ? '단기 재료' : '');
+    return s || '';
+  }
+  function susCls(s){
+    if (s.indexOf('조건부') >= 0) return 'cond';
+    if (s.indexOf('지속') >= 0) return 'go';
+    return 'short';
+  }
+  var SUS_IC = {go:'✔', cond:'⚠', short:'•'};
+
   function themeCard(t){
     var chg = Number(t.change_pct || 0), st = t.stocks || [];
     var base = ((DATA && DATA.theme_notes) || {}).base_date || '';
+    var sus = susOf(t), susK = susCls(sus);
     var h = '<article class="tcard">' +
       '<div class="top"><div>' +
         '<div class="tname">' + esc(t.name) + '</div>' +
         '<div class="tmeta">' +
           '<span class="tbadge">' + esc(t.day_label || ((t.day || 1) + '일차')) + '</span>' +
+          (sus ? '<span class="tsus ' + susK + '">' + esc(sus) + '</span>' : '') +
           (base ? '<span>' + esc(base) + '</span>' : '') +
           (t.market ? '<span>' + esc(t.market) + '</span>' : '') +
         '</div>' +
@@ -1306,6 +1338,12 @@ footer b{color:#7d93ab;font-weight:600}
       '<div class="tchg"><b>' + sign(chg) + pct(chg) + '</b><small>' +
         (t.rise != null && t.total != null ? t.rise + '/' + t.total + ' 상승' : '테마 평균') +
       '</small></div></div>';
+    if (sus && t.sustainability_note)
+      h += '<div class="tsusbox ' + susK + '"><span class="ic">' + SUS_IC[susK] + '</span>' +
+        '<span><b>' + esc(sus) + '</b> · ' + esc(t.sustainability_note) + '</span></div>';
+    else if (t.sustainability_note)
+      h += '<div class="tsusbox short"><span class="ic">' + SUS_IC.short + '</span>' +
+        '<span>' + esc(t.sustainability_note) + '</span></div>';
     if (t.catalyst)
       h += '<div class="tsec"><div class="lb">상승 이유</div><p class="twhy">' + esc(t.catalyst) + '</p></div>';
     if (st.length){
